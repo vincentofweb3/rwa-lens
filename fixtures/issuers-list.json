@@ -1,0 +1,30 @@
+{
+  "status": {
+    "timestamp": "2026-11-25T12:00:00.000Z",
+    "error_code": 0,
+    "error_message": "",
+    "elapsed": 3,
+    "credit_count": 1,
+    "notice": null
+  },
+  "data": {
+    "issuers": [
+      {
+        "name": "Synthetic Issuer",
+        "website": null,
+        "logo": null,
+        "issuer_id": "00000000000000000000a001",
+        "num_tokens": 2
+      },
+      {
+        "name": "Synthetic Issuer Two",
+        "website": null,
+        "logo": null,
+        "issuer_id": "00000000000000000000a002",
+        "num_tokens": 1
+      }
+    ],
+    "total_size": 2,
+    "has_more": false
+  }
+}

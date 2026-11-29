@@ -1,0 +1,9 @@
+{
+  "status": {
+    "timestamp": "2026-11-25T12:00:00.000Z",
+    "error_code": "1006",
+    "error_message": "Synthetic plan denial: this fixture imitates a 403 on market pairs.",
+    "elapsed": 0,
+    "credit_count": 0
+  }
+}

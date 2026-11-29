@@ -1,0 +1,74 @@
+{
+  "status": {
+    "timestamp": "2026-11-25T12:00:00.000Z",
+    "error_code": 0,
+    "error_message": "",
+    "elapsed": 3,
+    "credit_count": 1,
+    "notice": null
+  },
+  "data": {
+    "rwa_assets": [
+      {
+        "name": "Synthetic Treasury Bill Token",
+        "symbol": "STBL",
+        "slug": "synthetic-treasury-bill-token",
+        "about": {
+          "description": "Synthetic test asset STBL. Not a real instrument.",
+          "logo": null,
+          "website": null,
+          "date_added": "2026-11-01T00:00:00.000Z"
+        },
+        "rwa_id": 1,
+        "asset_type": "government_security",
+        "rwa_rank": 1,
+        "has_tokens": true
+      },
+      {
+        "name": "Synthetic Gold Token",
+        "symbol": "SGLD",
+        "slug": "synthetic-gold-token",
+        "about": {
+          "description": "Synthetic test asset SGLD. Not a real instrument.",
+          "logo": null,
+          "website": null,
+          "date_added": "2026-11-01T00:00:00.000Z"
+        },
+        "rwa_id": 2,
+        "asset_type": "commodity",
+        "rwa_rank": 2,
+        "has_tokens": true
+      },
+      {
+        "name": "Synthetic Real Estate Token",
+        "symbol": "SRET",
+        "slug": "synthetic-real-estate-token",
+        "about": {
+          "description": "Synthetic test asset SRET. Not a real instrument.",
+          "logo": null,
+          "website": null,
+          "date_added": "2026-11-01T00:00:00.000Z"
+        },
+        "rwa_id": 3,
+        "asset_type": "real_estate",
+        "rwa_rank": 3,
+        "has_tokens": true
+      },
+      {
+        "name": "Synthetic Silver",
+        "symbol": "SSLV",
+        "slug": "synthetic-silver",
+        "about": {
+          "description": "Synthetic test asset SSLV. Not a real instrument.",
+          "logo": null,
+          "website": null,
+          "date_added": "2026-11-01T00:00:00.000Z"
+        },
+        "rwa_id": 4,
+        "asset_type": "commodity",
+        "rwa_rank": 4,
+        "has_tokens": true
+      }
+    ]
+  }
+}

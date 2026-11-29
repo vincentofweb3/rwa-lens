@@ -1,0 +1,179 @@
+{
+  "kind": "synthetic",
+  "recordedAt": "2026-11-25T12:00:00.000Z",
+  "baseUrl": "synthetic:",
+  "entries": [
+    {
+      "endpoint": "assetsList",
+      "path": "/v5/real-world-assets/assets/list",
+      "requestUrl": "synthetic:/v5/real-world-assets/assets/list?limit=10",
+      "params": {
+        "limit": 10
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1,
+      "file": "assets-list.json"
+    },
+    {
+      "endpoint": "map",
+      "path": "/v5/real-world-assets/map",
+      "requestUrl": "synthetic:/v5/real-world-assets/map?limit=10",
+      "params": {
+        "limit": 10
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 0,
+      "file": "map.json"
+    },
+    {
+      "endpoint": "info",
+      "path": "/v5/real-world-assets/info",
+      "requestUrl": "synthetic:/v5/real-world-assets/info?rwa_id=1%2C2%2C3%2C4",
+      "params": {
+        "rwa_id": "1,2,3,4"
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1,
+      "file": "info.json"
+    },
+    {
+      "endpoint": "quotesLatest",
+      "path": "/v5/real-world-assets/quotes/latest",
+      "requestUrl": "synthetic:/v5/real-world-assets/quotes/latest?rwa_id=1%2C2%2C3%2C4",
+      "params": {
+        "rwa_id": "1,2,3,4"
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1,
+      "file": "quotes-latest.json"
+    },
+    {
+      "endpoint": "quotesHistorical",
+      "path": "/v5/real-world-assets/quotes/historical",
+      "requestUrl": "synthetic:/v5/real-world-assets/quotes/historical?rwa_id=1%2C2%2C3%2C4&interval=daily&count=90",
+      "params": {
+        "rwa_id": "1,2,3,4",
+        "interval": "daily",
+        "count": 90
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 5,
+      "file": "quotes-historical.json"
+    },
+    {
+      "endpoint": "marketPairs",
+      "path": "/v5/real-world-assets/market-pairs/list",
+      "requestUrl": "synthetic:/v5/real-world-assets/market-pairs/list?rwa_id=1&limit=100",
+      "params": {
+        "rwa_id": 1,
+        "limit": 100
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1,
+      "file": "market-pairs-1.json"
+    },
+    {
+      "endpoint": "marketPairs",
+      "path": "/v5/real-world-assets/market-pairs/list",
+      "requestUrl": "synthetic:/v5/real-world-assets/market-pairs/list?rwa_id=2&limit=100",
+      "params": {
+        "rwa_id": 2,
+        "limit": 100
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1,
+      "file": "market-pairs-2.json"
+    },
+    {
+      "endpoint": "marketPairs",
+      "path": "/v5/real-world-assets/market-pairs/list",
+      "requestUrl": "synthetic:/v5/real-world-assets/market-pairs/list?rwa_id=3&limit=100",
+      "params": {
+        "rwa_id": 3,
+        "limit": 100
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1,
+      "file": "market-pairs-3.json"
+    },
+    {
+      "endpoint": "marketPairs",
+      "path": "/v5/real-world-assets/market-pairs/list",
+      "requestUrl": "synthetic:/v5/real-world-assets/market-pairs/list?rwa_id=4&limit=100",
+      "params": {
+        "rwa_id": 4,
+        "limit": 100
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": 403,
+      "ok": false,
+      "errorCode": "1006",
+      "errorMessage": "Synthetic plan denial: this fixture imitates a 403 on market pairs.",
+      "creditCount": 0,
+      "file": "market-pairs-4.json"
+    },
+    {
+      "endpoint": "issuersList",
+      "path": "/v5/real-world-assets/issuers/list",
+      "requestUrl": "synthetic:/v5/real-world-assets/issuers/list?limit=10",
+      "params": {
+        "limit": 10
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1,
+      "file": "issuers-list.json"
+    },
+    {
+      "endpoint": "issuer",
+      "path": "/v5/real-world-assets/issuers",
+      "requestUrl": "synthetic:/v5/real-world-assets/issuers?issuer_id=00000000000000000000a001",
+      "params": {
+        "issuer_id": "00000000000000000000a001"
+      },
+      "recordedAt": "2026-11-25T12:00:00.000Z",
+      "httpStatus": null,
+      "ok": true,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1,
+      "file": "issuer.json"
+    }
+  ],
+  "skipped": []
+}

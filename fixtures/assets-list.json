@@ -1,0 +1,108 @@
+{
+  "status": {
+    "timestamp": "2026-11-25T12:00:00.000Z",
+    "error_code": 0,
+    "error_message": "",
+    "elapsed": 3,
+    "credit_count": 1,
+    "notice": null
+  },
+  "data": {
+    "rwa_assets": [
+      {
+        "name": "Synthetic Treasury Bill Token",
+        "symbol": "STBL",
+        "slug": "synthetic-treasury-bill-token",
+        "quotes": [
+          {
+            "symbol": "USD",
+            "crypto_id": 2781,
+            "average_tokenized_price": 100.0166,
+            "tokenized_market_cap": 200033200,
+            "tokenized_volume_24h": 6280000,
+            "last_updated": "2026-11-25T12:00:00.000Z"
+          }
+        ],
+        "rwa_id": 1,
+        "asset_type": "government_security",
+        "rwa_rank": 1,
+        "has_tokens": true,
+        "average_tokenized_price": 100.0166,
+        "tokenized_market_cap": 200033200,
+        "tokenized_volume_24h": 6280000,
+        "last_updated": "2026-11-25T12:00:00.000Z"
+      },
+      {
+        "name": "Synthetic Gold Token",
+        "symbol": "SGLD",
+        "slug": "synthetic-gold-token",
+        "quotes": [
+          {
+            "symbol": "USD",
+            "crypto_id": 2781,
+            "average_tokenized_price": 51.04,
+            "tokenized_market_cap": 20416000,
+            "tokenized_volume_24h": 1000000,
+            "last_updated": "2026-11-25T11:55:00.000Z"
+          }
+        ],
+        "rwa_id": 2,
+        "asset_type": "commodity",
+        "rwa_rank": 2,
+        "has_tokens": true,
+        "average_tokenized_price": 51.04,
+        "tokenized_market_cap": 20416000,
+        "tokenized_volume_24h": 1000000,
+        "last_updated": "2026-11-25T11:55:00.000Z"
+      },
+      {
+        "name": "Synthetic Real Estate Token",
+        "symbol": "SRET",
+        "slug": "synthetic-real-estate-token",
+        "quotes": [
+          {
+            "symbol": "USD",
+            "crypto_id": 2781,
+            "average_tokenized_price": 25,
+            "tokenized_market_cap": 3000000,
+            "tokenized_volume_24h": 10000,
+            "last_updated": "2026-11-18T12:00:00.000Z"
+          }
+        ],
+        "rwa_id": 3,
+        "asset_type": "real_estate",
+        "rwa_rank": 3,
+        "has_tokens": true,
+        "average_tokenized_price": 25,
+        "tokenized_market_cap": 3000000,
+        "tokenized_volume_24h": 10000,
+        "last_updated": "2026-11-18T12:00:00.000Z"
+      },
+      {
+        "name": "Synthetic Silver",
+        "symbol": "SSLV",
+        "slug": "synthetic-silver",
+        "quotes": [
+          {
+            "symbol": "USD",
+            "crypto_id": 2781,
+            "average_tokenized_price": 30.14,
+            "tokenized_market_cap": 14346640,
+            "tokenized_volume_24h": 3470000,
+            "last_updated": "2026-11-25T11:59:00.000Z"
+          }
+        ],
+        "rwa_id": 4,
+        "asset_type": "commodity",
+        "rwa_rank": 4,
+        "has_tokens": true,
+        "average_tokenized_price": 30.14,
+        "tokenized_market_cap": 14346640,
+        "tokenized_volume_24h": 3470000,
+        "last_updated": "2026-11-25T11:59:00.000Z"
+      }
+    ],
+    "total_size": 4,
+    "has_more": false
+  }
+}

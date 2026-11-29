@@ -1,0 +1,134 @@
+{
+  "status": {
+    "timestamp": "2026-11-25T12:00:00.000Z",
+    "error_code": 0,
+    "error_message": "",
+    "elapsed": 3,
+    "credit_count": 1,
+    "notice": null
+  },
+  "data": {
+    "rwa_id": 1,
+    "name": "Synthetic Treasury Bill Token",
+    "symbol": "STBL",
+    "num_market_pairs": 3,
+    "market_pairs": [
+      {
+        "exchange": {
+          "exchange_id": 900001,
+          "name": "Synthetic Venue A",
+          "slug": "synthetic-venue-a"
+        },
+        "market_id": 101,
+        "market_pair": "STBL/USD",
+        "category": "spot",
+        "fee_type": "percentage",
+        "market_pair_base": {
+          "crypto_id": 990001,
+          "symbol": "STBL",
+          "exchange_symbol": "STBL",
+          "currency_type": "cryptocurrency"
+        },
+        "market_pair_quote": {
+          "crypto_id": 2781,
+          "symbol": "USD",
+          "exchange_symbol": "USD",
+          "currency_type": "fiat"
+        },
+        "exchange_reported_quotes": {
+          "price": 100.02,
+          "volume_24h_base": 49990,
+          "volume_24h_quote": 5000000,
+          "last_updated": "2026-11-25T12:00:00.000Z"
+        },
+        "quotes": [
+          {
+            "crypto_id": 2781,
+            "symbol": "USD",
+            "price": 100.02,
+            "volume_24h": 5000000,
+            "last_updated": "2026-11-25T12:00:00.000Z"
+          }
+        ]
+      },
+      {
+        "exchange": {
+          "exchange_id": 900002,
+          "name": "Synthetic Venue B",
+          "slug": "synthetic-venue-b"
+        },
+        "market_id": 102,
+        "market_pair": "STBL/USD",
+        "category": "spot",
+        "fee_type": "percentage",
+        "market_pair_base": {
+          "crypto_id": 990001,
+          "symbol": "STBL",
+          "exchange_symbol": "STBL",
+          "currency_type": "cryptocurrency"
+        },
+        "market_pair_quote": {
+          "crypto_id": 2781,
+          "symbol": "USD",
+          "exchange_symbol": "USD",
+          "currency_type": "fiat"
+        },
+        "exchange_reported_quotes": {
+          "price": 99.98,
+          "volume_24h_base": 12002,
+          "volume_24h_quote": 1200000,
+          "last_updated": "2026-11-25T11:58:00.000Z"
+        },
+        "quotes": [
+          {
+            "crypto_id": 2781,
+            "symbol": "USD",
+            "price": 99.98,
+            "volume_24h": 1200000,
+            "last_updated": "2026-11-25T11:58:00.000Z"
+          }
+        ]
+      },
+      {
+        "exchange": {
+          "exchange_id": 900003,
+          "name": "Synthetic Venue C",
+          "slug": "synthetic-venue-c"
+        },
+        "market_id": 103,
+        "market_pair": "STBL/USD",
+        "category": "spot",
+        "fee_type": "percentage",
+        "market_pair_base": {
+          "crypto_id": 990001,
+          "symbol": "STBL",
+          "exchange_symbol": "STBL",
+          "currency_type": "cryptocurrency"
+        },
+        "market_pair_quote": {
+          "crypto_id": 2781,
+          "symbol": "USD",
+          "exchange_symbol": "USD",
+          "currency_type": "fiat"
+        },
+        "exchange_reported_quotes": {
+          "price": 100.35,
+          "volume_24h_base": 797,
+          "volume_24h_quote": 80000,
+          "last_updated": "2026-11-20T12:00:00.000Z"
+        },
+        "quotes": [
+          {
+            "crypto_id": 2781,
+            "symbol": "USD",
+            "price": 100.35,
+            "volume_24h": 80000,
+            "last_updated": "2026-11-20T12:00:00.000Z"
+          }
+        ]
+      }
+    ],
+    "total_size": 3,
+    "has_more": false
+  }
+}
