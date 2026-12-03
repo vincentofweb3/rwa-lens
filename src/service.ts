@@ -125,11 +125,7 @@ export class RwaLensService {
     assetIds: readonly number[],
     options: AnalysisOptions,
   ): Promise<LensBundle[]> {
-    const bundles: LensBundle[] = [];
-    for (const assetId of assetIds) {
-      bundles.push(await this.analyzeAsset(assetId, options));
-    }
-    return bundles;
+    return Promise.all(assetIds.map((assetId) => this.analyzeAsset(assetId, options)));
   }
 
   explain(): MetricDescription[] {

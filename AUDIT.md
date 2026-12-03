@@ -142,6 +142,48 @@ synthetic fixtures.
   `/v5/cryptocurrency/ohlcv/historical`, so no live integrity data exists; this was a deliberate
   choice (see the integrity-metric pass above), not an oversight.
 
+## Pass of 2026-12-03: deploy fixes, parallelized compare, site redesign
+
+- First two real Vercel deploys failed: `[invalid_function] Function must contain at least one
+  property` (empty `{}` in `vercel.json`'s `functions` map; fixed by adding `maxDuration`), then
+  `[unused_function] ... doesn't match any Serverless Functions inside the api directory`
+  (Vercel's zero-config detection only scans a top-level `api/` directory regardless of
+  `outputDirectory`). Fixed by moving the function from `site/api/lens.ts` to `api/lens.ts`,
+  fixing its relative imports, adding `includeFiles: "fixtures/live/**"` (Vercel's file tracer
+  does not reliably bundle files reached only through a runtime-built path, which is how the
+  recorded-snapshot fallback reads `fixtures/live/*.json`), and dropping the now-unneeded
+  `/api/lens` rewrite.
+- After the fix, `/api/lens` was fetched directly on the live deployment
+  (`https://rwa-lens-ashen.vercel.app/api/lens`) and returned HTTP 200 with `source: "live"` and
+  5 real bundles (NVDA 22.72 high-volatility, GOLD 19.24, MSFT 18.89, GOOGL 20.64, AAPL 14.97) —
+  confirming `CMC_PRO_API_KEY` is live and working on the deployment; the key was never the
+  problem.
+- `RwaLensService.compareAssets` ran its assets one at a time in a sequential loop; each asset
+  makes 3 live calls, so 5 assets meant 5 sequential rounds against a function capped at
+  `maxDuration: 10`. Changed to `Promise.all`, which also parallelizes `npm run rwa -- compare`
+  and `demo` on the live path. Order is preserved (`Promise.all` resolves in input order
+  regardless of completion order), confirmed by the unchanged test suite.
+- The static page had a real UX gap, independent of the above: `app.js`'s `catch` handler only
+  updated a caption line, never the run badge, so any failure left the badge frozen on its
+  initial "loading…" text with empty tables and no visible sign anything had gone wrong.
+- Redesigned `site/` (`styles.css`, `index.html`, `app.js`): a hero section with stat chips, a
+  risk-card grid (replacing a plain table) with a relative risk bar and colour tier per asset, a
+  feature grid for the three differentiators, a visible spinner while loading, and a red
+  "COULD NOT LOAD" badge state that now actually fires on failure. Not a dependency or behaviour
+  change to `src/`.
+- Verified the redesign with a real DOM, not just a syntax check: installed `jsdom` with
+  `--no-save` (not written to `package.json`/`package-lock.json`, confirmed by `git diff --stat`
+  showing no change to either; removed again after), loaded `site/index.html` + `app.js` into it
+  under three mocked `fetch` scenarios, and confirmed all three render correctly: (a) `/api/lens`
+  unreachable → 5 risk cards, 5 receipt blocks, 8 endpoint rows, badge reads the recorded
+  timestamp; (b) `/api/lens` returns a live bundle → badge reads "LIVE CALL · via /api/lens just
+  now", 1 risk card rendered from the mocked bundle; (c) both fetches throw → badge reads "COULD
+  NOT LOAD" with the real error message in the caption, zero cards/receipts/rows (no silent
+  partial render). This is real verification, not a guess that the markup "should" work.
+- Served `site/` with `python3 -m http.server` (using the harness's `run_in_background` so the
+  process actually persisted across the check, unlike a plain `&`) and curled all four files to
+  HTTP 200.
+
 ## Validation observed in this environment
 
 | Command | Result |

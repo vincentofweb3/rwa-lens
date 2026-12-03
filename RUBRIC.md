@@ -68,8 +68,7 @@ This maps the design onto those criteria. It states intent, not an achieved scor
 - Market pairs answered 403 on the recording key, so the live lens runs on the token basis.
   Seven of eight real-world-assets endpoints are confirmed live.
 - The MCP server has not been exercised with a third-party MCP client.
-- `site/` is built and locally verified (static file serving, standalone type-check of the
-  function) but has not yet been deployed to Vercel, so `/api/lens`'s actual routing on Vercel is
-  unverified.
+- `site/` is deployed at `https://rwa-lens-ashen.vercel.app/`, and `/api/lens` has been confirmed
+  live (`source: "live"`, real bundles for all 5 assets), so the CMC key on the deployment works.
 - No live capture of `/v5/cryptocurrency/ohlcv/historical` exists yet, so `npm run rwa --
   integrity` only has fixture/`not-enough-history` coverage against the current recording.

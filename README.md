@@ -4,7 +4,8 @@ Dispersion, concentration, freshness and volatility for tokenized real-world ass
 evidence receipts. A TypeScript library, a CLI and an MCP stdio server over the CoinMarketCap
 real-world-assets API. Hackathon track: Real World Assets.
 
-Repository: `https://github.com/vincentofweb3/rwa-lens` (public). Submission package:
+Live site: `https://rwa-lens-ashen.vercel.app/`. Repository:
+`https://github.com/vincentofweb3/rwa-lens` (public). Submission package:
 `docs/SUBMISSION.md`. How this compares to the other public entries in this track:
 `docs/LANDSCAPE.md`.
 
@@ -169,6 +170,8 @@ invented. `fixtures/live/` is where `record` writes a real capture with `kind:
 Receipts from fixtures always cite `fixture://<dir>/<file>`, never a live endpoint.
 
 ## Public site
+
+Live: `https://rwa-lens-ashen.vercel.app/`.
 
 `site/` is a static page (plain HTML/CSS/JS, no framework, no build step) plus one Vercel Node
 serverless function, `api/lens.ts`. The page tries the live function first and falls back

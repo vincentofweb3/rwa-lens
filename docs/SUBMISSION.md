@@ -130,15 +130,19 @@ The list is `[VERIFIED: https://dorahacks.io/hackathon/coinmarketcap-api-202611/
 | `#BuildwithCMC` post on X | draft below, not posted | human action |
 
 Also open, not required by the deliverables list but part of the competition round: a DoraHacks
-submission entry (human action, so the submission URL exists to put in the X post), a Vercel
-deploy of `site/` (built, not yet deployed — see "The public site" below), and a live capture of
-`/v5/cryptocurrency/ohlcv/historical` behind the new `integrity` command (not built; see
-`docs/FACTS.md`).
+submission entry (human action, so the submission URL exists to put in the X post), and a live
+capture of `/v5/cryptocurrency/ohlcv/historical` behind the new `integrity` command (not built;
+see `docs/FACTS.md`). The Vercel deploy of `site/`, listed as open in earlier drafts of this
+document, is done — see below.
 
 ## The public site (`site/`)
 
-A static page plus one serverless proxy function, built 2026-11-30, wired together 2026-12-02,
-not yet deployed.
+Deployed: `https://rwa-lens-ashen.vercel.app/`. A static page plus one serverless proxy
+function, built 2026-11-30, wired together and deployed 2026-12-02 to 2026-12-03.
+`https://rwa-lens-ashen.vercel.app/api/lens` was fetched directly and returned HTTP 200 with
+`"source":"live"` and 5 real bundles (NVDA 22.72 risk, flagged high-volatility; GOLD 19.24; MSFT
+18.89; GOOGL 20.64; AAPL 14.97) `[VERIFIED: https://rwa-lens-ashen.vercel.app/api/lens]` — the
+deployment's `CMC_PRO_API_KEY` is live and working.
 
 - `site/index.html`, `site/styles.css`, `site/app.js`: a plain HTML/CSS/vanilla-JS page (no
   framework, no build step) that renders the idea, the metric table (including the experimental
@@ -157,7 +161,7 @@ not yet deployed.
   opening it locally exercises exactly this fallback path: all four files (`index.html`,
   `styles.css`, `app.js`, `data.json`) were checked with a local static server returning HTTP
   200, and `data.json` parses to 5 assets with NVDA as the highest-risk focus. The live-call path
-  itself has not been exercised against a real deployment; see the deploy-fix note below.
+  was then confirmed against the real deployment; see below.
 - `api/lens.ts`: a Vercel Node serverless function that reads `CMC_PRO_API_KEY` from the
   environment, calls the same `RwaLensService` the CLI uses against the live endpoints, caches
   the result in memory for 60 seconds, and never logs or echoes the key. If the key is absent on
@@ -165,8 +169,8 @@ not yet deployed.
   `source: "recorded-snapshot"` with a note saying so. It was type-checked standalone against the
   project's own strict compiler options (`tsc --noEmit --strict --module NodeNext
   --moduleResolution NodeNext`) and passed with no errors. Two real deploy attempts on Vercel
-  failed on routing/config, not on this file's code; see the deploy-fix note below for both
-  errors and the fix. Whether it now deploys cleanly end to end is still unconfirmed.
+  failed on routing/config, not on this file's code (see the deploy-fix note below for both
+  errors and the fix); the third attempt, after the fix, returned live data as shown above.
 - `site/**` and `api/**` were added to `eslint.config.js`'s ignore list because they sit outside
   `tsconfig.json`'s `src/**/*.ts` program and `tsconfig.test.json`'s `tests/**/*.ts` program; the
   type-aware ESLint rules used elsewhere in this repository require every linted file to belong
@@ -203,11 +207,28 @@ vercel --prod
 curl https://<your-deployment>/api/lens   # should return live or recorded-snapshot JSON, never the key
 ```
 
-What the site shows before that deploy exists: the static page is fully readable on its own
-(open `site/index.html` through any static server; `/api/lens` 404s or errors there, `app.js`
-catches that and falls back to the pre-generated `data.json`, so no function call is needed to
-see the recorded run), but a true live call through `api/lens.ts` only happens once
-deployed with the key set as a Vercel environment variable.
+What the site shows without a deployed function: the static page is still fully readable on its
+own (open `site/index.html` through any static server; `/api/lens` 404s or errors there,
+`app.js` catches that and falls back to the pre-generated `data.json`, so no function call is
+needed to see the recorded run). On the real deployment the live call succeeds instead, as shown
+above.
+
+Two more fixes made alongside the deploy, after the question came up of whether the site simply
+looked unfinished because the live key wasn't working (it was working; see above):
+
+- `RwaLensService.compareAssets`, which `/api/lens` and the CLI's `compare`/`demo` both call, ran
+  its assets one at a time in a sequential loop. Five assets at 3 live calls each meant 5
+  sequential rounds against a function capped at `maxDuration: 10` in `vercel.json` — a real risk
+  of an occasional timeout on a cold start, not merely a theoretical one. Changed to `Promise.all`
+  (order-preserving regardless of completion order; the existing test suite catches an ordering
+  regression and stayed green).
+- `site/app.js`'s failure path only ever updated a caption line, never the run badge, so any
+  error left the badge frozen on its initial "loading…" text with empty tables and no visible
+  sign anything had gone wrong — a bad look for a judge regardless of cause. Added a real loading
+  spinner and a red "COULD NOT LOAD" badge state that now actually fires. Verified with a real
+  DOM (`jsdom`, installed with `--no-save` and removed again, never touching `package.json`)
+  under three mocked `fetch` scenarios: the recorded-snapshot fallback, a live bundle, and a
+  total failure — all three rendered correctly, including the new error state.
 
 ## Per-token integrity (experimental, no live capture yet)
 
@@ -275,14 +296,16 @@ Can you trust a tokenized asset's price?
 
 RWA Lens checks every tokenized version of an asset using @CoinMarketCap RWA endpoints. Live run: 5 assets, 41 priced tokens; gold's tokens differ by 0.72%. Every number has a hashed receipt.
 
-https://github.com/vincentofweb3/rwa-lens
+https://rwa-lens-ashen.vercel.app/
 #BuildwithCMC
 ```
 
-About 275 characters once the link is in (X counts any link as 23). The `@CoinMarketCap` handle
+About 272 characters once the link is in (X counts any link as 23). The `@CoinMarketCap` handle
 is `[ASSUMPTION]`; check it on X before posting. The NVDA drawdown is left out on purpose: its
 series has a -11.5% day followed by a +19.7% day, and whether that tracks the stock is
-`[UNKNOWN]`.
+`[UNKNOWN]`. Per `../PLAN.md`'s Day 5 plan, the actual posted version should link the DoraHacks
+submission entry instead (once it exists), with the demo video link alongside it; the live site
+and the repository both stay linked from that submission page and from this document.
 
 Sources for the numbers: 5 assets and 41 priced tokens (5 + 9 + 9 + 8 + 10 compared, plus 2
 excluded and 4 without a price) and the 0.72% gold spread come from `npm run rwa -- demo` on
