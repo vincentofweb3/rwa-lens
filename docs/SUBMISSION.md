@@ -272,22 +272,31 @@ Credit spend: the five-asset recording used 10 credits for 8 requests. The map a
 were free, and history cost 5 credits for 450 points
 `[VERIFIED: local file fixtures/live/manifest.json]`. The first, one-asset recording used 6.
 
-## Demo script (target length 2:00)
+## Demo script (target length about 2:10)
 
-The timings are a plan for the recording, not a measurement `[ASSUMPTION]`.
+The timings are a plan for the recording, not a measurement `[ASSUMPTION]`. Ordered to show the
+autonomous check happen first, then prove the mechanism behind it — so the viewer watches the
+claim happen before being told how, instead of only hearing the pitch line.
 
 | Time | Screen | Say |
 |------|--------|-----|
-| 0:00 to 0:15 | README title | "A tokenized asset can show one price and still trade at three. RWA Lens checks whether the price deserves trust." |
-| 0:15 to 0:35 | `npm run rwa -- explain` | Read the five metrics and their formulas. |
-| 0:35 to 0:55 | `cat fixtures/live/manifest.json` | Point at the request URLs, HTTP 200, `credit_count` and the capture time. This is the real-call evidence. Say plainly that market pairs answered 403 on this plan and the lens fell back to issuer tokens. |
-| 0:55 to 1:40 | `npm run rwa -- demo --pace 1500` | Let the five sections scroll. At Gold, point at "2 excluded as a different unit": per-gram tokens next to per-ounce ones. At the ranking, NVDA is first because its tokenized price series is the most volatile. |
-| 1:40 to 1:55 | `npm run rwa -- receipts --asset 2 --fixture fixtures/live --now 2026-11-30T05:22:30.973Z` | The receipt hash printed matches the one on screen. |
-| 1:55 to 2:00 | Repository URL | "Library, CLI and MCP server. Endpoints and receipts are in the README." |
+| 0:00 to 0:12 | README title | "A tokenized asset can show one price and still trade at three. Watch RWA Lens check that live, right now, with nobody touching anything." |
+| 0:12 to 0:35 | Open `https://rwa-lens-ashen.vercel.app/` | Let the badge go from the loading spinner to "LIVE CALL &middot; via /api/lens just now" and the risk cards populate on their own. Say plainly: this just made a real CoinMarketCap API call the instant the page loaded, with no command typed. |
+| 0:35 to 0:55 | `cat fixtures/live/manifest.json` | Point at the request URLs, HTTP 200, `credit_count` and the capture time &mdash; the same kind of call the site just made. Say plainly that market pairs answered 403 on this plan and the lens fell back to issuer tokens. |
+| 0:55 to 1:15 | `npm run rwa -- explain` | "Here's exactly how it just decided that." Read the five formulas straight from the code &mdash; the mechanism behind what you watched happen automatically a moment ago. |
+| 1:15 to 1:45 | `npm run rwa -- demo --pace 1500` | Let the five sections scroll. At Gold, point at "2 excluded as a different unit": per-gram tokens next to per-ounce ones. At the ranking, NVDA is first because its tokenized price series is the most volatile. |
+| 1:45 to 2:00 | `npm run rwa -- receipts --asset 2 --fixture fixtures/live --now 2026-11-30T05:22:30.973Z` | The receipt hash printed matches the one on screen &mdash; the number is reproducible, not asserted. |
+| 2:00 to 2:10 | Repository URL and site URL | "Library, CLI, MCP server and a live site. Endpoints and receipts are in the README." |
 
-If the recording has not been made, `npm run rwa -- demo` replays the synthetic fixtures and says
-so on the second line: "SYNTHETIC fixtures in the documented response shape; no API call was
-made". Do not present that run as live.
+Two things to have ready before recording the 0:12 to 0:35 beat:
+
+- If `CMC_PRO_API_KEY` on the Vercel deployment ever lapses or a cold start times out, `/api/lens`
+  falls back to the recorded snapshot and the badge reads "LIVE RECORDING" instead of "LIVE
+  CALL". That is still true and still worth showing, but say "recorded run" rather than "watch it
+  call the API live" if that is what's on screen; check the badge right before recording.
+- If the CLI recording has not been made at all, `npm run rwa -- demo` replays the synthetic
+  fixtures and says so on the second line: "SYNTHETIC fixtures in the documented response shape;
+  no API call was made". Do not present that run as live.
 
 ## Draft X post
 
