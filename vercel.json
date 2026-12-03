@@ -1,7 +1,9 @@
 {
   "outputDirectory": "site",
   "functions": {
-    "site/api/lens.ts": {}
+    "site/api/lens.ts": {
+      "maxDuration": 10
+    }
   },
   "rewrites": [
     { "source": "/api/lens", "destination": "/site/api/lens" }
