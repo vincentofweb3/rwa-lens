@@ -157,32 +157,42 @@ not yet deployed.
   opening it locally exercises exactly this fallback path: all four files (`index.html`,
   `styles.css`, `app.js`, `data.json`) were checked with a local static server returning HTTP
   200, and `data.json` parses to 5 assets with NVDA as the highest-risk focus. The live-call path
-  itself has not been exercised against a real deployment; see "untested" below.
-- `site/api/lens.ts`: a Vercel Node serverless function that reads `CMC_PRO_API_KEY` from the
+  itself has not been exercised against a real deployment; see the deploy-fix note below.
+- `api/lens.ts`: a Vercel Node serverless function that reads `CMC_PRO_API_KEY` from the
   environment, calls the same `RwaLensService` the CLI uses against the live endpoints, caches
   the result in memory for 60 seconds, and never logs or echoes the key. If the key is absent on
   the deployment it returns the recorded snapshot in `fixtures/live` instead of failing, labelled
   `source: "recorded-snapshot"` with a note saying so. It was type-checked standalone against the
   project's own strict compiler options (`tsc --noEmit --strict --module NodeNext
-  --moduleResolution NodeNext`) and passed with no errors, but it has not been deployed or
-  exercised against Vercel's actual runtime in this pass.
-- `site/**` was added to `eslint.config.js`'s ignore list because it sits outside
+  --moduleResolution NodeNext`) and passed with no errors. Two real deploy attempts on Vercel
+  failed on routing/config, not on this file's code; see the deploy-fix note below for both
+  errors and the fix. Whether it now deploys cleanly end to end is still unconfirmed.
+- `site/**` and `api/**` were added to `eslint.config.js`'s ignore list because they sit outside
   `tsconfig.json`'s `src/**/*.ts` program and `tsconfig.test.json`'s `tests/**/*.ts` program; the
   type-aware ESLint rules used elsewhere in this repository require every linted file to belong
-  to one of those two programs, and `site/api/lens.ts` belongs to neither (Vercel transpiles it
+  to one of those two programs, and `api/lens.ts` belongs to neither (Vercel transpiles it
   independently at deploy time). This is the only change outside `src/`, `tests/`, `fixtures/`,
   `docs/` and `site/` made in this pass.
 
-A `vercel.json` at the package root sets `outputDirectory: "site"`, declares the
-`site/api/lens.ts` function, and rewrites `/api/lens` to it for a clean path. This configuration
-is written but **untested**: no deploy has been performed in this pass (Vercel login and deploy
-are human actions per `../PLAN.md`), so whether Vercel's actual routing matches this
-`vercel.json` on the first deploy is `[UNKNOWN]`. If `/api/lens` 404s or the static page does not
-serve from the project root after `vercel --prod`, check Vercel's own functions and
-`outputDirectory` documentation and adjust `vercel.json` or the dashboard's Root Directory
-setting before trusting this deploy for the demo recording.
+The function lives at the project root, `api/lens.ts`, not inside `site/`: Vercel's zero-config
+detection only turns files under a top-level `api/` directory into Serverless Functions,
+regardless of `outputDirectory`. An earlier version of this file put the function at
+`site/api/lens.ts` and declared it in `vercel.json`'s `functions` map; the actual deploy failed
+twice before this was corrected — first `[invalid_function] Function must contain at least one
+property` (an empty `{}` config object is rejected; fixed by adding `maxDuration`), then
+`[unused_function] The pattern "site/api/lens.ts" ... doesn't match any Serverless Functions
+inside the api directory` (confirming the path requirement above). Both were real deploy errors
+observed on Vercel, not predicted ones. `vercel.json` now declares `api/lens.ts` with
+`maxDuration` and `includeFiles: "fixtures/live/**"` — the latter because Vercel's file tracer
+does not reliably bundle files reached only through a runtime-constructed path
+(`fs.readFile(join(process.cwd(), ...))`), which is how the recorded-snapshot fallback reads
+`fixtures/live/*.json`; without `includeFiles` that fallback could 502 on a real deployment even
+though it works in every local check. `outputDirectory: "site"` is unaffected by any of this and
+still serves the static page from `site/`.
 
-Human action to deploy:
+Human action to deploy (either the CLI below, or the Vercel dashboard's "Import Project" with
+the GitHub repo — root directory left at the repo root, not `site/`, and `CMC_PRO_API_KEY` added
+under Environment Variables):
 
 ```bash
 npm install -g vercel   # once
@@ -196,7 +206,7 @@ curl https://<your-deployment>/api/lens   # should return live or recorded-snaps
 What the site shows before that deploy exists: the static page is fully readable on its own
 (open `site/index.html` through any static server; `/api/lens` 404s or errors there, `app.js`
 catches that and falls back to the pre-generated `data.json`, so no function call is needed to
-see the recorded run), but a true live call through `site/api/lens.ts` only happens once
+see the recorded run), but a true live call through `api/lens.ts` only happens once
 deployed with the key set as a Vercel environment variable.
 
 ## Per-token integrity (experimental, no live capture yet)

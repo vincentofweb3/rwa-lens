@@ -126,7 +126,7 @@ synthetic fixtures.
   time. Checked by serving `site/` with `python3 -m http.server` and curling all four files
   (`index.html`, `styles.css`, `app.js`, `data.json`) to HTTP 200, and parsing `data.json` to
   confirm 5 assets with NVDA as the highest-risk focus.
-- Built `site/api/lens.ts`, a Vercel Node serverless function reusing `RwaLensService` live when
+- Built `api/lens.ts`, a Vercel Node serverless function reusing `RwaLensService` live when
   `CMC_PRO_API_KEY` is set, falling back to the `fixtures/live` recorded snapshot otherwise, with
   an in-memory 60-second cache and no key logging. Type-checked standalone with the project's own
   strict compiler flags (`tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext`);
@@ -135,7 +135,7 @@ synthetic fixtures.
   and an `/api/lens` rewrite). This routing is written but unverified against an actual Vercel
   deploy; see `docs/SUBMISSION.md` for what to check on first deploy.
 - The only change outside `src/`, `tests/`, `fixtures/`, `docs/` and the new `site/` folder:
-  added `site/**` to `eslint.config.js`'s `ignores` array, because `site/api/lens.ts` sits
+  added `site/**` to `eslint.config.js`'s `ignores` array, because `api/lens.ts` sits
   outside both `tsconfig.json` and `tsconfig.test.json` programs that this repository's
   type-aware ESLint rules require, and `npm run lint` must stay green per `AGENTS.md`.
 - Did not build: the recorder (`src/recorder.ts`) was not changed to also capture
@@ -157,7 +157,7 @@ synthetic fixtures.
 | `npm run rwa -- integrity --asset 2 --fixture fixtures/live --now 2026-11-30T05:22:30.973Z` | prints all 8 NVDA tokens as `not-enough-history`, `tokens_flagged=0`; no network call, no OHLCV recording exists yet |
 | `npm run rwa -- record --out <scratch dir>` with `CMC_PRO_API_KEY` unset and no `.env` | exits 1 with the missing-key message; the output directory was not created |
 | `python3 -m http.server` over `site/` plus `curl` for all four files | `index.html`, `styles.css`, `app.js`, `data.json` all HTTP 200; `data.json` parses to 5 assets, focus `NVDA` |
-| `npx tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext` on `site/api/lens.ts` | no errors |
+| `npx tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext` on `api/lens.ts` | no errors |
 | `./scripts/validate.sh` (repository root) | not run in this pass: it can install dependencies in the other four project folders, which this pass was not allowed to touch |
 
 Node v22.23.4, npm 10.9.9 `[VERIFIED: local environment]`.

@@ -1,11 +1,11 @@
 import { join } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { DEFAULT_STALE_AFTER_SECONDS } from '../../src/analyzer.js';
-import { CmcClient } from '../../src/cmc-client.js';
-import { loadConfig } from '../../src/config.js';
-import { FixtureDataSource, LiveDataSource } from '../../src/data-source.js';
-import { RwaLensService } from '../../src/service.js';
-import type { LensBundle } from '../../src/types.js';
+import { DEFAULT_STALE_AFTER_SECONDS } from '../src/analyzer.js';
+import { CmcClient } from '../src/cmc-client.js';
+import { loadConfig } from '../src/config.js';
+import { FixtureDataSource, LiveDataSource } from '../src/data-source.js';
+import { RwaLensService } from '../src/service.js';
+import type { LensBundle } from '../src/types.js';
 
 export const DEFAULT_ASSET_IDS = [1, 3, 7, 2, 4];
 const CACHE_TTL_MS = 60_000;

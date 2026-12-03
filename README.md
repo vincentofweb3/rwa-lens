@@ -171,7 +171,7 @@ Receipts from fixtures always cite `fixture://<dir>/<file>`, never a live endpoi
 ## Public site
 
 `site/` is a static page (plain HTML/CSS/JS, no framework, no build step) plus one Vercel Node
-serverless function, `site/api/lens.ts`. The page tries the live function first and falls back
+serverless function, `api/lens.ts`. The page tries the live function first and falls back
 to a pre-recorded snapshot (`site/data.json`, generated from `fixtures/live`) when the function
 is unreachable or the deployment has no key; the function itself does the same thing
 server-side, so the page works whether or not it has ever been deployed.

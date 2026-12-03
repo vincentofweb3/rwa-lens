@@ -1,11 +1,9 @@
 {
   "outputDirectory": "site",
   "functions": {
-    "site/api/lens.ts": {
-      "maxDuration": 10
+    "api/lens.ts": {
+      "maxDuration": 10,
+      "includeFiles": "fixtures/live/**"
     }
-  },
-  "rewrites": [
-    { "source": "/api/lens", "destination": "/site/api/lens" }
-  ]
+  }
 }
