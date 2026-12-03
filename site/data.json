@@ -1,0 +1,383 @@
+{
+  "generatedAt": "2026-11-30T16:24:40.887Z",
+  "kind": "live-recording",
+  "baseUrl": "https://pro-api.coinmarketcap.com",
+  "recordedAt": "2026-11-30T05:22:30.973Z",
+  "assets": [
+    {
+      "assetId": 2,
+      "symbol": "NVDA",
+      "name": "Nvidia Corp",
+      "type": "stock",
+      "riskScore": 20.83,
+      "basis": "tokens",
+      "marketPairsUnavailable": null,
+      "tokensCompared": 8,
+      "excluded": 0,
+      "unpriced": [
+        "NVDA.D (Dinari Assets)"
+      ],
+      "spreadPct": 0.0017990867262520347,
+      "hhi": 0.209279493733769,
+      "topSharePct": 0.29215433793964846,
+      "ageSeconds": 19.352,
+      "stale": false,
+      "annualizedVolatilityPct": 0.6230139086837975,
+      "maxDrawdownPct": 0.4675585997673808,
+      "flags": [
+        "high-volatility"
+      ],
+      "receiptHash": "14b4e94169c2b8bb6e3078ec8a2ff5bd45b3c52547c2cd6ae6f0e9375514b68e"
+    },
+    {
+      "assetId": 7,
+      "symbol": "MSFT",
+      "name": "Microsoft Corp",
+      "type": "stock",
+      "riskScore": 18.43,
+      "basis": "tokens",
+      "marketPairsUnavailable": null,
+      "tokensCompared": 9,
+      "excluded": 0,
+      "unpriced": [
+        "MSFT.D (Dinari Assets)"
+      ],
+      "spreadPct": 0.01928347272733091,
+      "hhi": 0.4404883161760477,
+      "topSharePct": 0.6272204507519035,
+      "ageSeconds": 19.389,
+      "stale": false,
+      "annualizedVolatilityPct": 0.3158743120379694,
+      "maxDrawdownPct": 0.12161670976932298,
+      "flags": [],
+      "receiptHash": "0d3ae78bfb8e32ca37ab6512556aee3a2efec0b97e8426961dfe6e5b1ca5a410"
+    },
+    {
+      "assetId": 1,
+      "symbol": "GOLD",
+      "name": "Gold",
+      "type": "commodity",
+      "riskScore": 17.81,
+      "basis": "tokens",
+      "marketPairsUnavailable": "HTTP 403 error_code 1006: Your API Key subscription plan doesn't support this endpoint.",
+      "tokensCompared": 5,
+      "excluded": 2,
+      "unpriced": [],
+      "spreadPct": 0.007178612478809928,
+      "hhi": 0.5318535713760917,
+      "topSharePct": 0.6457409483994282,
+      "ageSeconds": 19.358,
+      "stale": false,
+      "annualizedVolatilityPct": 0.23279146455864058,
+      "maxDrawdownPct": 0.21080457263356012,
+      "flags": [
+        "mixed-denominations"
+      ],
+      "receiptHash": "75e22641bbecf05331bdeb6c01dffa10698643dc58c26fc37dd86aa9863d8b95"
+    },
+    {
+      "assetId": 4,
+      "symbol": "GOOGL",
+      "name": "Alphabet Inc Class A",
+      "type": "stock",
+      "riskScore": 17.45,
+      "basis": "tokens",
+      "marketPairsUnavailable": null,
+      "tokensCompared": 10,
+      "excluded": 0,
+      "unpriced": [
+        "GOOGL.D (Dinari Assets)"
+      ],
+      "spreadPct": 0.036437710038758314,
+      "hhi": 0.23731839294231455,
+      "topSharePct": 0.3817306910271907,
+      "ageSeconds": 19.397,
+      "stale": false,
+      "annualizedVolatilityPct": 0.39425211819374917,
+      "maxDrawdownPct": 0.25491757062227416,
+      "flags": [],
+      "receiptHash": "f4bf7ad7c6d6ca8f75169aeaaf07582c4dd0448bfd701cf61be1cc0712983e54"
+    },
+    {
+      "assetId": 3,
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "type": "stock",
+      "riskScore": 13.05,
+      "basis": "tokens",
+      "marketPairsUnavailable": null,
+      "tokensCompared": 9,
+      "excluded": 0,
+      "unpriced": [
+        "AAPL.D (Dinari Assets)"
+      ],
+      "spreadPct": 0.012721814436367485,
+      "hhi": 0.2865956048762522,
+      "topSharePct": 0.352484395846342,
+      "ageSeconds": 19.348,
+      "stale": false,
+      "annualizedVolatilityPct": 0.23282892873792724,
+      "maxDrawdownPct": 0.05744217271494384,
+      "flags": [],
+      "receiptHash": "85a2691a9bbc6a819468e5ca33ff0ed435871771608df2edaafe89a82e2dadc7"
+    }
+  ],
+  "focus": {
+    "assetId": 2,
+    "symbol": "NVDA",
+    "receiptHash": "14b4e94169c2b8bb6e3078ec8a2ff5bd45b3c52547c2cd6ae6f0e9375514b68e",
+    "receipts": [
+      {
+        "metric": "price_dispersion",
+        "endpoint": "fixture://fixtures/live/quotes-latest.json",
+        "request": {
+          "rwa_id": "1,3,7,2,4"
+        },
+        "fetchedAt": "2026-11-30T05:22:35.031Z",
+        "inputs": {
+          "referencePrice": 150.777458719105,
+          "prices": [
+            150.6762004324261,
+            150.7567839133028,
+            150.62680240098177,
+            150.54956936410812,
+            150.50999135867406,
+            150.60285935412244,
+            150.78104192395043,
+            150.777458719105
+          ],
+          "excluded": [],
+          "unpriced": [
+            "NVDA.D (Dinari Assets)"
+          ],
+          "basis": "tokens",
+          "marketPairsUnavailable": null,
+          "quotes": [
+            {
+              "marketPairId": 36992,
+              "price": 150.6762004324261,
+              "volume24h": 23650760.64043654,
+              "venue": "Backed Assets",
+              "label": "NVDAX"
+            },
+            {
+              "marketPairId": 38093,
+              "price": 150.7567839133028,
+              "volume24h": 8178144.685257132,
+              "venue": "Ondo Assets",
+              "label": "NVDAon"
+            },
+            {
+              "marketPairId": 38153,
+              "price": 150.62680240098177,
+              "volume24h": 0,
+              "venue": "NA (Derivatives)",
+              "label": "NVDA"
+            },
+            {
+              "marketPairId": 40215,
+              "price": 150.54956936410812,
+              "volume24h": 40087724.456738725,
+              "venue": "bStocks",
+              "label": "NVDAB"
+            },
+            {
+              "marketPairId": 40605,
+              "price": 150.50999135867406,
+              "volume24h": 11860846.400198067,
+              "venue": "Reality",
+              "label": "rNVDA"
+            },
+            {
+              "marketPairId": 40685,
+              "price": 150.60285935412244,
+              "volume24h": 22178801.873167552,
+              "venue": "Robinhood",
+              "label": "NVDA"
+            },
+            {
+              "marketPairId": 37270,
+              "price": 150.78104192395043,
+              "volume24h": 1743573.1452691727,
+              "venue": "Backed Assets",
+              "label": "WNVDAX"
+            },
+            {
+              "marketPairId": 42461,
+              "price": 150.777458719105,
+              "volume24h": 44451750.44551408,
+              "venue": "Coinbase",
+              "label": "NVDAc"
+            }
+          ]
+        },
+        "formula": "reference = price of the highest-volume quote; prices = quotes within [reference / 2, reference * 2]; coefficient_of_variation = population_stdev(prices) / mean(prices); spread_pct = (max - min) / mean",
+        "result": 0.0006517812483890607,
+        "units": "ratio"
+      },
+      {
+        "metric": "volume_concentration",
+        "endpoint": "fixture://fixtures/live/quotes-latest.json",
+        "request": {
+          "rwa_id": "1,3,7,2,4"
+        },
+        "fetchedAt": "2026-11-30T05:22:35.031Z",
+        "inputs": {
+          "volumes": [
+            23650760.64043654,
+            8178144.685257132,
+            0,
+            40087724.456738725,
+            11860846.400198067,
+            22178801.873167552,
+            1743573.1452691727,
+            44451750.44551408
+          ],
+          "totalVolume": 152151601.6465813
+        },
+        "formula": "hhi = sum((volume_i / total_volume) ^ 2)",
+        "result": 0.209279493733769,
+        "units": "ratio"
+      },
+      {
+        "metric": "quote_freshness",
+        "endpoint": "fixture://fixtures/live/quotes-latest.json",
+        "request": {
+          "rwa_id": "1,3,7,2,4"
+        },
+        "fetchedAt": "2026-11-30T05:22:35.031Z",
+        "inputs": {
+          "lastUpdated": "2026-11-30T05:22:11.621Z",
+          "now": "2026-11-30T05:22:30.973Z",
+          "staleAfterSeconds": 300
+        },
+        "formula": "age_seconds = now - max(last_updated); stale when age_seconds > threshold",
+        "result": 19.352,
+        "units": "seconds"
+      },
+      {
+        "metric": "historical_volatility",
+        "endpoint": "fixture://fixtures/live/quotes-historical.json",
+        "request": {
+          "rwa_id": "1,3,7,2,4",
+          "interval": "daily",
+          "count": 90
+        },
+        "fetchedAt": "2026-11-30T05:22:38.843Z",
+        "inputs": {
+          "observations": 90,
+          "maxDrawdownPct": 0.4675585997673808
+        },
+        "formula": "stdev_log_return over consecutive average_tokenized_price values; annualized = stdev * sqrt(365)",
+        "result": 0.6230139086837975,
+        "units": "ratio"
+      },
+      {
+        "metric": "composite_risk",
+        "endpoint": "derived",
+        "request": {},
+        "fetchedAt": "2026-11-30T05:22:30.973Z",
+        "inputs": {
+          "dispersion": 0.003258906241945303,
+          "concentration": 0.209279493733769,
+          "freshness": 0.06450666666666667,
+          "volatility": 0.6230139086837975,
+          "liquidity": 0,
+          "totalVolume24h": 152151601.6465813,
+          "weights": {
+            "dispersion": 0.3,
+            "concentration": 0.2,
+            "freshness": 0.15,
+            "volatility": 0.25,
+            "liquidity": 0.1
+          }
+        },
+        "formula": "risk = 100 * sum(weight_i * component_i) / sum(weight_i), components clamped to [0,1]; liquidity = 1 - min(1, total_volume_24h / 1000000)",
+        "result": 20.83,
+        "units": "score_0_100"
+      }
+    ]
+  },
+  "manifest": [
+    {
+      "endpoint": "assetsList",
+      "path": "/v5/real-world-assets/assets/list",
+      "requestUrl": "https://pro-api.coinmarketcap.com/v5/real-world-assets/assets/list?limit=10",
+      "ok": true,
+      "httpStatus": 200,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1
+    },
+    {
+      "endpoint": "map",
+      "path": "/v5/real-world-assets/map",
+      "requestUrl": "https://pro-api.coinmarketcap.com/v5/real-world-assets/map?limit=10",
+      "ok": true,
+      "httpStatus": 200,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 0
+    },
+    {
+      "endpoint": "info",
+      "path": "/v5/real-world-assets/info",
+      "requestUrl": "https://pro-api.coinmarketcap.com/v5/real-world-assets/info?rwa_id=1%2C3%2C7%2C2%2C4",
+      "ok": true,
+      "httpStatus": 200,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1
+    },
+    {
+      "endpoint": "quotesLatest",
+      "path": "/v5/real-world-assets/quotes/latest",
+      "requestUrl": "https://pro-api.coinmarketcap.com/v5/real-world-assets/quotes/latest?rwa_id=1%2C3%2C7%2C2%2C4",
+      "ok": true,
+      "httpStatus": 200,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1
+    },
+    {
+      "endpoint": "quotesHistorical",
+      "path": "/v5/real-world-assets/quotes/historical",
+      "requestUrl": "https://pro-api.coinmarketcap.com/v5/real-world-assets/quotes/historical?rwa_id=1%2C3%2C7%2C2%2C4&interval=daily&count=90",
+      "ok": true,
+      "httpStatus": 200,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 5
+    },
+    {
+      "endpoint": "marketPairs",
+      "path": "/v5/real-world-assets/market-pairs/list",
+      "requestUrl": "https://pro-api.coinmarketcap.com/v5/real-world-assets/market-pairs/list?rwa_id=1&limit=100",
+      "ok": false,
+      "httpStatus": 403,
+      "errorCode": "1006",
+      "errorMessage": "Your API Key subscription plan doesn't support this endpoint.",
+      "creditCount": 0
+    },
+    {
+      "endpoint": "issuersList",
+      "path": "/v5/real-world-assets/issuers/list",
+      "requestUrl": "https://pro-api.coinmarketcap.com/v5/real-world-assets/issuers/list?limit=10",
+      "ok": true,
+      "httpStatus": 200,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1
+    },
+    {
+      "endpoint": "issuer",
+      "path": "/v5/real-world-assets/issuers",
+      "requestUrl": "https://pro-api.coinmarketcap.com/v5/real-world-assets/issuers?issuer_id=6878977dcbbf471de3366e85",
+      "ok": true,
+      "httpStatus": 200,
+      "errorCode": null,
+      "errorMessage": null,
+      "creditCount": 1
+    }
+  ]
+}

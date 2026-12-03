@@ -61,19 +61,103 @@ synthetic fixtures.
   the lens, demo and dispersion receipt list them as "without a price". Scores are unchanged;
   receipt hashes changed because the receipt gained the `unpriced` list.
 
+## Pass of 2026-11-30: competition round, day 1 (per-token integrity metric)
+
+- Added an experimental fifth metric, per-token integrity, over a new endpoint family:
+  `GET /v5/cryptocurrency/ohlcv/historical`. For every priced token of an asset it pulls up to 30
+  daily closes and flags the days a token's close leaves the level its peers agree on (more than
+  5% from the peer median close that day), split into weekday and weekend counts, and reports
+  `not-enough-history` instead of inventing a value for a token with fewer than 10 closes.
+- The brief that asked for this named the endpoint `/v2/cryptocurrency/ohlcv/historical`. Reading
+  the current Cryptocurrency reference page on 2026-11-30 showed the documented path is `/v5/`,
+  with a response shape of 10-element positional candle arrays, not a `quote.USD` object; `/v2/`
+  is listed only on the deprecated-endpoints page. The client calls `/v5/`. Details and the exact
+  field mapping are in `docs/FACTS.md`.
+- New files: `src/token-integrity.ts` (pure computation: `computeTokenIntegrity`,
+  `peerMedianByDate`, `isWeekend`, `describeFinding`), `src/ohlcv-source.ts`
+  (`LiveTokenCloseSource` over `CmcClient`, `FixtureTokenCloseSource` reading
+  `<fixture-dir>/ohlcv/<cryptoId>.json`), `tests/token-integrity.test.ts`.
+- Changed files: `src/types.ts` (`OhlcvCandle`, `TokenIntegrityFinding`, `TokenIntegrityResult`),
+  `src/normalize.ts` (`normalizeOhlcvCandles`), `src/cmc-client.ts` (`CRYPTO_ENDPOINTS`,
+  `getOhlcvHistorical`), `src/receipts.ts` (`buildTokenIntegrityReceipt`), `src/service.ts`
+  (`RwaLensService.tokenIntegrity`, an `explain()` entry, `DEFAULT_INTEGRITY_HISTORY_DAYS`),
+  `src/cli.ts` (new `integrity` command, kept separate from `lens`/`compare`/`demo`), plus one new
+  test each added to `tests/service.test.ts` and a crypto-id case was not needed in
+  `tests/client.test.ts` because `tests/token-integrity.test.ts` exercises `getOhlcvHistorical`
+  through `LiveTokenCloseSource`.
+- The metric is deliberately not folded into `composite_risk` and is not called by `lens`,
+  `compare` or `demo`: one `/v5/cryptocurrency/ohlcv/historical` request per priced token costs 1
+  credit (30 candles rounds up to 1 credit per 100), so an asset with 9 priced tokens would cost 9
+  credits on every `demo` run if it were wired in by default. `npm run rwa -- integrity --asset
+  <rwa_id>` is a separate, opt-in command for this reason.
+- No live capture of this endpoint exists. `npm run rwa -- integrity --asset 2 --fixture
+  fixtures/live --now 2026-11-30T05:22:30.973Z` was run in this environment and correctly reported
+  all 8 of NVDA's tokens as `not-enough-history` (0 days), because `fixtures/live` has no `ohlcv/`
+  subdirectory yet. The exact command for a human with a real key and network access to capture
+  one is `npm run rwa -- record --out fixtures/live` followed by one `npm run rwa -- integrity
+  --asset <rwa_id>` per asset of interest once a future pass teaches `record` to also write
+  `fixtures/live/ohlcv/<cryptoId>.json`; that capture has not been built in this pass because it
+  was not asked for and would add real credit spend to `record`.
+- Whether `id` on this endpoint accepts a comma-separated list the way the RWA endpoints accept
+  comma-separated `rwa_id` is `[UNKNOWN]`; the client sends one id per call and has not been
+  tested live.
+
+## Pass of 2026-11-30: competition round, day 1 (submission refresh, landscape, public site)
+
+- Refreshed `docs/SUBMISSION.md` to the 2026-11-30T05:22:30.973Z recording: the risk table, token
+  counts, gold spread (0.90% to 0.72%), receipt hash and timestamp, the repository URL
+  (`https://github.com/vincentofweb3/rwa-lens`, now public), the draft X post, and the deliverable
+  table. Noted that the demo catalogues 9 assets (`assets/list`) but analyses the same 5 recorded
+  assets, so the document does not overclaim coverage.
+- Wrote `docs/LANDSCAPE.md`: a factual, per-claim-cited comparison of the three other public
+  entries in this track found via the event's build feed (RWA Parity, WrapWise, Kyrionym), each
+  fetched directly on 2026-11-30. Closes with three differentiators: the receipt chain, the MCP
+  stdio server, and the honest market-pairs-403 disclosure (which Kyrionym also states; the other
+  two were not confirmed either way in this capture). Kyrionym's own endpoint log names
+  `/v2/cryptocurrency/ohlcv/historical`, the same deprecated path our pre-read brief guessed;
+  whether their live call to it still works is unconfirmed from the outside.
+- Built `site/`: a static page (`index.html`, `styles.css`, `app.js`) with no framework and no
+  build step, reading `site/data.json`, which was generated from the real `npm run rwa --
+  compare --assets 1,3,7,2,4 --fixture fixtures/live --json` output and
+  `fixtures/live/manifest.json` (not hand-typed) via a one-off script, then deleted; the script
+  is not part of the repository. The page shows the idea, the metric table (with the experimental
+  sixth metric), the risk table, a full receipt chain for the highest-risk asset, the endpoint
+  log, the API-gap note, and reproduction commands, labelled as a recorded run with its capture
+  time. Checked by serving `site/` with `python3 -m http.server` and curling all four files
+  (`index.html`, `styles.css`, `app.js`, `data.json`) to HTTP 200, and parsing `data.json` to
+  confirm 5 assets with NVDA as the highest-risk focus.
+- Built `site/api/lens.ts`, a Vercel Node serverless function reusing `RwaLensService` live when
+  `CMC_PRO_API_KEY` is set, falling back to the `fixtures/live` recorded snapshot otherwise, with
+  an in-memory 60-second cache and no key logging. Type-checked standalone with the project's own
+  strict compiler flags (`tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext`);
+  not deployed or exercised against Vercel's real runtime in this pass.
+- Added `vercel.json` at the package root (`outputDirectory: "site"`, the function declaration,
+  and an `/api/lens` rewrite). This routing is written but unverified against an actual Vercel
+  deploy; see `docs/SUBMISSION.md` for what to check on first deploy.
+- The only change outside `src/`, `tests/`, `fixtures/`, `docs/` and the new `site/` folder:
+  added `site/**` to `eslint.config.js`'s `ignores` array, because `site/api/lens.ts` sits
+  outside both `tsconfig.json` and `tsconfig.test.json` programs that this repository's
+  type-aware ESLint rules require, and `npm run lint` must stay green per `AGENTS.md`.
+- Did not build: the recorder (`src/recorder.ts`) was not changed to also capture
+  `/v5/cryptocurrency/ohlcv/historical`, so no live integrity data exists; this was a deliberate
+  choice (see the integrity-metric pass above), not an oversight.
+
 ## Validation observed in this environment
 
 | Command | Result |
 |---------|--------|
 | `npm run build` | passes, no diagnostics |
-| `npm test` | 8 files, 120 tests, all passing |
+| `npm test` | 9 files, 133 tests, all passing |
 | `npm run lint` | passes, no findings |
 | `npm run typecheck` | passes for `src` and for `src` + `tests` |
 | `npm run rwa -- demo --fixture fixtures` | prints the 5 sections; source line says SYNTHETIC; ranking SRET 53.26, SGLD 30.45, SSLV 21.91 (token basis), STBL 14.05 |
-| `npm run rwa -- demo` (replays the five-asset `fixtures/live` of 2026-11-26T17:51:18Z) | source line says LIVE RECORDING; ranking NVDA 20.86, GOLD 17.06, GOOGL 16.02, MSFT 15.17, AAPL 11.83 on the token basis with the 403 reason; Gold excludes CGO and VNXAU as a different unit; each stock reports its Dinari token as without a price |
-| `npm run rwa -- receipts --asset 2 --fixture fixtures/live --now 2026-11-26T17:51:18.149Z` | prints the same receipt hash as the demo shows for NVDA |
+| `npm run rwa -- demo` (replays the five-asset `fixtures/live` of 2026-11-30T05:22:30.973Z) | source line says LIVE RECORDING; ranking NVDA 20.83 (high-volatility), MSFT 18.43, GOLD 17.81 (mixed-denominations), GOOGL 17.45, AAPL 13.05; Gold excludes 2 tokens as a different unit; each stock reports its Dinari token as without a price |
+| `npm run rwa -- receipts --asset 2 --fixture fixtures/live --now 2026-11-30T05:22:30.973Z` | prints the same receipt hash as the demo shows for NVDA (`14b4e94169c2b8bb6e3078ec8a2ff5bd45b3c52547c2cd6ae6f0e9375514b68e`) |
 | `npm run rwa -- receipts --asset 3 --fixture fixtures --now 2026-11-25T12:00:00.000Z` | receipt hash matches the hash the demo prints for the same asset |
+| `npm run rwa -- integrity --asset 2 --fixture fixtures/live --now 2026-11-30T05:22:30.973Z` | prints all 8 NVDA tokens as `not-enough-history`, `tokens_flagged=0`; no network call, no OHLCV recording exists yet |
 | `npm run rwa -- record --out <scratch dir>` with `CMC_PRO_API_KEY` unset and no `.env` | exits 1 with the missing-key message; the output directory was not created |
+| `python3 -m http.server` over `site/` plus `curl` for all four files | `index.html`, `styles.css`, `app.js`, `data.json` all HTTP 200; `data.json` parses to 5 assets, focus `NVDA` |
+| `npx tsc --noEmit --strict --module NodeNext --moduleResolution NodeNext` on `site/api/lens.ts` | no errors |
 | `./scripts/validate.sh` (repository root) | not run in this pass: it can install dependencies in the other four project folders, which this pass was not allowed to touch |
 
 Node v22.23.4, npm 10.9.9 `[VERIFIED: local environment]`.
@@ -102,7 +186,10 @@ Node v22.23.4, npm 10.9.9 `[VERIFIED: local environment]`.
 
 ## Next steps for a human
 
-1. Record the screen using the script in `docs/SUBMISSION.md`.
-2. Make the repository public and put its URL in the X post, then post it.
-3. Check in the CoinMarketCap dashboard whether the Startup-tier upgrade has applied, then
-   re-record to see whether market pairs answer.
+1. The repository is already public at `https://github.com/vincentofweb3/rwa-lens`.
+2. Record the screen using the script in `docs/SUBMISSION.md`.
+3. Make the DoraHacks CMC submission entry, post the X update with the submission link, the
+   video link and `#BuildwithCMC`, then paste that post URL back into the submission.
+4. Check in the CoinMarketCap dashboard (`coinmarketcap.com/api/dashboard/billing`) whether the
+   Startup-tier upgrade has applied, then re-record (`npm run rwa -- record --out fixtures/live`)
+   to see whether market pairs answer.

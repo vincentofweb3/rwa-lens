@@ -10,12 +10,14 @@ import {
   normalizeHistorical,
   normalizeIssuer,
   normalizeIssuers,
+  normalizeOhlcvCandles,
 } from './normalize.js';
 import type {
   AssetMarkets,
   AssetQuote,
   HistoricalPoint,
   Issuer,
+  OhlcvCandle,
   RwaAsset,
 } from './types.js';
 
@@ -36,7 +38,14 @@ export const RWA_ENDPOINTS = {
 
 export type RwaEndpointName = keyof typeof RWA_ENDPOINTS;
 
+export const CRYPTO_ENDPOINTS = {
+  ohlcvHistorical: '/v5/cryptocurrency/ohlcv/historical',
+} as const;
+
+export type CryptoEndpointName = keyof typeof CRYPTO_ENDPOINTS;
+
 export const MAX_PAGE_LIMIT = 250;
+export const MAX_OHLCV_COUNT = 10_000;
 
 export class CmcApiError extends Error {
   constructor(
@@ -200,6 +209,21 @@ export class CmcClient {
   async getIssuer(issuerId: string): Promise<Issuer | null> {
     const payload = await this.getRaw(RWA_ENDPOINTS.issuer, { issuer_id: issuerId });
     return normalizeIssuer(payload);
+  }
+
+  async getOhlcvHistorical(
+    cryptoId: number,
+    options: { interval?: string; count?: number } = {},
+  ): Promise<OhlcvCandle[]> {
+    const count = options.count === undefined
+      ? undefined
+      : Math.min(Math.max(1, options.count), MAX_OHLCV_COUNT);
+    const payload = await this.getRaw(CRYPTO_ENDPOINTS.ohlcvHistorical, {
+      id: cryptoId,
+      interval: options.interval ?? '1d',
+      count,
+    });
+    return normalizeOhlcvCandles(payload);
   }
 
   async requestRaw(path: string, params: QueryParams): Promise<RawResponse> {

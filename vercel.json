@@ -1,0 +1,9 @@
+{
+  "outputDirectory": "site",
+  "functions": {
+    "site/api/lens.ts": {}
+  },
+  "rewrites": [
+    { "source": "/api/lens", "destination": "/site/api/lens" }
+  ]
+}

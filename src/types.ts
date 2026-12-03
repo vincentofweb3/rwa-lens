@@ -178,3 +178,37 @@ export interface AssetSnapshot {
   quotes: Quote[];
   history: HistoricalPoint[];
 }
+
+export interface OhlcvCandle {
+  open: number | null;
+  high: number | null;
+  low: number | null;
+  close: number;
+  volume: number | null;
+  marketCap: number | null;
+  openTime: IsoTimestamp | null;
+  highTime: IsoTimestamp | null;
+  lowTime: IsoTimestamp | null;
+  closeTime: IsoTimestamp;
+}
+
+export type TokenIntegrityStatus = 'ok' | 'flagged' | 'not-enough-history';
+
+export interface TokenIntegrityFinding {
+  cryptoId: number;
+  symbol: string;
+  issuerName: string;
+  days: number;
+  deviationDays: number;
+  weekdayDeviationDays: number;
+  weekendDeviationDays: number;
+  maxDeviationPct: number;
+  status: TokenIntegrityStatus;
+}
+
+export interface TokenIntegrityResult {
+  assetId: number;
+  minHistoryDays: number;
+  deviationThresholdPct: number;
+  findings: TokenIntegrityFinding[];
+}

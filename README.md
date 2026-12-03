@@ -4,6 +4,10 @@ Dispersion, concentration, freshness and volatility for tokenized real-world ass
 evidence receipts. A TypeScript library, a CLI and an MCP stdio server over the CoinMarketCap
 real-world-assets API. Hackathon track: Real World Assets.
 
+Repository: `https://github.com/vincentofweb3/rwa-lens` (public). Submission package:
+`docs/SUBMISSION.md`. How this compares to the other public entries in this track:
+`docs/LANDSCAPE.md`.
+
 ## Why this exists
 
 Real-world assets are off-chain assets that are tokenized and brought on-chain
@@ -91,6 +95,15 @@ bodies plus `manifest.json` with the endpoint name, request URL, timestamp, HTTP
 `error_code` and `credit_count` of each request. Failed and skipped requests stay in the
 manifest, and the command exits non-zero.
 
+Experimental, opt-in: per-token integrity against `/v5/cryptocurrency/ohlcv/historical`. Not part
+of `composite_risk`, not called by `demo`/`lens`/`compare`, because it costs one credit per priced
+token live. No live capture of this endpoint exists yet; see `docs/SUBMISSION.md` and
+`docs/FACTS.md`.
+
+```bash
+npm run rwa -- integrity --asset <rwa_id> [--fixture <dir>] [--days 30] [--json]
+```
+
 MCP server over stdio:
 
 ```bash
@@ -123,6 +136,7 @@ All requests go to `https://pro-api.coinmarketcap.com` with the `X-CMC_PRO_API_K
 | RWA quotes historical | `/v5/real-world-assets/quotes/historical?rwa_id=` | volatility |
 | RWA list | `/v5/real-world-assets/assets/list` | `list`, MCP `rwa_list_assets`, `record` |
 | RWA ID map, RWA info, issuers list, single issuer | `/v5/real-world-assets/map`, `/info`, `/issuers/list`, `/issuers` | `record` evidence capture |
+| Cryptocurrency OHLCV historical | `/v5/cryptocurrency/ohlcv/historical?id=&interval=1d` | `integrity` (experimental, opt-in) |
 
 Paths, parameters and field names:
 `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/real-world-assets]`.
@@ -154,6 +168,19 @@ invented. `fixtures/live/` is where `record` writes a real capture with `kind:
 "live-recording"`. Both directories use the same layout, so `--fixture` and `demo` read either.
 Receipts from fixtures always cite `fixture://<dir>/<file>`, never a live endpoint.
 
+## Public site
+
+`site/` is a static page (plain HTML/CSS/JS, no framework, no build step) plus one Vercel Node
+serverless function, `site/api/lens.ts`. The page tries the live function first and falls back
+to a pre-recorded snapshot (`site/data.json`, generated from `fixtures/live`) when the function
+is unreachable or the deployment has no key; the function itself does the same thing
+server-side, so the page works whether or not it has ever been deployed.
+
+```bash
+cd site && npx serve .              # view the static page locally, no key needed
+vercel link && vercel env add CMC_PRO_API_KEY && vercel --prod   # deploy; see docs/SUBMISSION.md
+```
+
 ## Layout
 
 ```
@@ -168,13 +195,16 @@ src/recorder.ts     `record`: one raw payload per endpoint plus a manifest
 src/demo.ts         `demo`: the scripted, key-free walkthrough
 src/analyzer.ts     the metrics and the composite score
 src/receipts.ts     evidence receipts, formulas and the receipt hash
+src/token-integrity.ts  experimental per-token integrity computation (peer-median deviation)
+src/ohlcv-source.ts  live and fixture sources for /v5/cryptocurrency/ohlcv/historical
 src/service.ts      the shared service used by the CLI and the MCP server
 src/cli.ts          command line interface
 src/mcp/stdio.ts    minimal JSON-RPC 2.0 stdio transport
 src/mcp/server.ts   tool definitions and handlers
 tests/              unit tests, no network
 fixtures/           synthetic payloads and manifest
-docs/               facts with citations, submission package
+docs/               facts with citations, submission package, competitive landscape
+site/               static page plus the Vercel proxy function
 ```
 
 The runtime dependency set is empty. The MCP server is implemented directly on JSON-RPC 2.0 over

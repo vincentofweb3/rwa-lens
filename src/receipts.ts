@@ -1,11 +1,14 @@
 import { createHash } from 'node:crypto';
 import { labelledQuotes, type RiskWeights } from './analyzer.js';
+import { CRYPTO_ENDPOINTS } from './cmc-client.js';
+import { TOKEN_INTEGRITY_FORMULA } from './token-integrity.js';
 import type {
   AssetLens,
   AssetSnapshot,
   LensBundle,
   MetricReceipt,
   Provenance,
+  TokenIntegrityResult,
 } from './types.js';
 
 export const METRIC_FORMULAS = {
@@ -136,6 +139,29 @@ export function buildReceipts(
   ];
 
   return receipts;
+}
+
+export function buildTokenIntegrityReceipt(
+  result: TokenIntegrityResult,
+  evaluatedAt: string,
+  days: number,
+): MetricReceipt {
+  const flagged = result.findings.filter((finding) => finding.status === 'flagged').length;
+  return {
+    metric: 'per_token_integrity',
+    endpoint: CRYPTO_ENDPOINTS.ohlcvHistorical,
+    request: { id: 'one request per priced token', interval: '1d', count: days },
+    fetchedAt: evaluatedAt,
+    inputs: {
+      minHistoryDays: result.minHistoryDays,
+      deviationThresholdPct: result.deviationThresholdPct,
+      days,
+      findings: result.findings,
+    },
+    formula: TOKEN_INTEGRITY_FORMULA,
+    result: flagged,
+    units: 'tokens_flagged',
+  };
 }
 
 export function buildBundle(

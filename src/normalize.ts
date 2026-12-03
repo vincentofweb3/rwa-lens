@@ -4,6 +4,7 @@ import type {
   HistoricalPoint,
   Issuer,
   MarketPair,
+  OhlcvCandle,
   PageInfo,
   Quote,
   RwaAsset,
@@ -473,4 +474,39 @@ export function normalizeIssuers(payload: unknown): Issuer[] {
 export function normalizeIssuer(payload: unknown): Issuer | null {
   const data = asRecord(payloadData(payload));
   return data === null ? null : toIssuer(data);
+}
+
+function numberOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function toOhlcvCandle(row: unknown): OhlcvCandle | null {
+  if (!Array.isArray(row) || row.length < 10) {
+    return null;
+  }
+  const [open, high, low, close, volume, marketCap, openTime, highTime, lowTime, closeTime] =
+    row as unknown[];
+  if (typeof close !== 'number' || !Number.isFinite(close) || typeof closeTime !== 'string') {
+    return null;
+  }
+  return {
+    open: numberOrNull(open),
+    high: numberOrNull(high),
+    low: numberOrNull(low),
+    close,
+    volume: numberOrNull(volume),
+    marketCap: numberOrNull(marketCap),
+    openTime: typeof openTime === 'string' ? openTime : null,
+    highTime: typeof highTime === 'string' ? highTime : null,
+    lowTime: typeof lowTime === 'string' ? lowTime : null,
+    closeTime,
+  };
+}
+
+export function normalizeOhlcvCandles(payload: unknown): OhlcvCandle[] {
+  const data = payloadData(payload);
+  if (!Array.isArray(data)) {
+    return [];
+  }
+  return data.map(toOhlcvCandle).filter(isPresent);
 }

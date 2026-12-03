@@ -5,12 +5,21 @@ Event: Build with CMC: API Hackathon (Plushie)
 
 ## Status at the time of writing
 
-The live recording in `fixtures/live/` ran on 2026-11-26T17:51:18Z with a real key and covers
-five assets: Gold, Apple, Microsoft, Nvidia and Alphabet. Seven of eight endpoints answered HTTP
-200. `market-pairs/list` answered HTTP 403, `error_code` 1006, "Your API Key subscription plan
-doesn't support this endpoint." `[VERIFIED: local file fixtures/live/manifest.json]`. The lens
-falls back to the tokenized versions in `quotes/latest` when market pairs are unavailable, and
-says so in the output and in every affected receipt.
+The repository is public: `https://github.com/vincentofweb3/rwa-lens`.
+
+The live recording in `fixtures/live/` was refreshed on 2026-11-30T05:22:30.973Z with a real key
+and covers five assets: Gold, Apple, Microsoft, Nvidia and Alphabet. Seven of eight endpoints
+answered HTTP 200. `market-pairs/list` answered HTTP 403, `error_code` 1006, "Your API Key
+subscription plan doesn't support this endpoint." `[VERIFIED: local file
+fixtures/live/manifest.json]`. The lens falls back to the tokenized versions in `quotes/latest`
+when market pairs are unavailable, and says so in the output and in every affected receipt. The
+demo's asset catalogue now lists 9 assets (`assets/list`), but the lens analyses the same 5
+assets that were recorded with `quotes/latest`, `quotes/historical` and `info`; the document
+below does not claim more than that.
+
+An experimental sixth metric, per-token integrity, was added on 2026-11-30 over a different
+endpoint family (`/v5/cryptocurrency/ohlcv/historical`). It has no live capture yet and is not
+part of the lens shown below; see "Per-token integrity (experimental, no live capture yet)".
 
 ## Selected track
 
@@ -39,8 +48,10 @@ All paths are on `https://pro-api.coinmarketcap.com` and use the `X-CMC_PRO_API_
 | RWA info | `/v5/real-world-assets/info?rwa_id=` | `record` | evidence capture |
 | Issuers list | `/v5/real-world-assets/issuers/list` | `record` | evidence capture, issuer picked for recording |
 | Single issuer | `/v5/real-world-assets/issuers?issuer_id=` | `record` | evidence capture |
+| Cryptocurrency OHLCV historical | `/v5/cryptocurrency/ohlcv/historical?id=&interval=1d&count=30` | `integrity` (experimental, opt-in, not in `demo`/`lens`) | one request per priced token; per-token integrity against the peer median close |
 
-Paths and parameters: `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/real-world-assets]`.
+Paths and parameters: `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/real-world-assets]`,
+`[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]` for OHLCV historical.
 The field-level citations are in `docs/FACTS.md`.
 
 ## What the API made possible
@@ -50,8 +61,8 @@ The field-level citations are in `docs/FACTS.md`.
 - Converted quotes and exchange-reported quotes come back side by side, so the lens can fall back
   from one to the other without a second call.
 - `quotes/latest` lists every tokenized version of an asset with its issuer, price and 24h
-  volume. That alone shows, for example, gold's five per-ounce tokens (PAXG, XAUt, XAUM, XAUT0,
-  XAU) spread 0.90% apart, and Alphabet's ten priced tokens 2.23% apart
+  volume. That alone shows, for example, gold's five per-ounce tokens spread 0.72% apart, and
+  Alphabet's ten priced tokens 3.64% apart
   `[VERIFIED: local file fixtures/live/quotes-latest.json]`.
 - History is served at asset level as `average_tokenized_price`, which gives a volatility series
   without stitching venues together. One request returned 90 daily points for all five assets
@@ -87,9 +98,22 @@ The field-level citations are in `docs/FACTS.md`.
 - The ID map page says it costs no credit, but its example response shows `credit_count: 1`.
   The live response reported `credit_count` 0, so the text is right and the example is not
   `[VERIFIED: local file fixtures/live/manifest.json]`.
+- `quotes/historical` gives volatility at the asset level only (`average_tokenized_price` across
+  all of an asset's tokens blended together), with no per-token breakdown. Checking whether one
+  specific wrapper, not the asset as a whole, is drifting from its peers needs a second endpoint
+  family entirely: `/v5/cryptocurrency/ohlcv/historical`, keyed by the token's own `crypto_id`,
+  one request per token. A brief written before this endpoint was checked named it
+  `/v2/cryptocurrency/ohlcv/historical`; the documented, current path is `/v5/`, and its response
+  is 10-element positional candle arrays with no `quote.USD` object, a different shape from every
+  other endpoint this project calls `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]`.
+- That per-token history costs 1 credit per 100 candles per token, so a per-token integrity check
+  across an asset's priced tokens costs one credit per token, not one credit per asset. RWA Lens
+  keeps this as a separate, opt-in `integrity` command for exactly that reason, rather than
+  folding it into `demo` or `compare`, which would spend credits on every run without being asked.
 
 Sources: `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/real-world-assets]`,
-`[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/~schemas]`.
+`[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/~schemas]`,
+`[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]`.
 
 ## Required deliverables
 
@@ -97,13 +121,104 @@ The list is `[VERIFIED: https://dorahacks.io/hackathon/coinmarketcap-api-202611/
 
 | Deliverable | State | Where |
 |-------------|-------|-------|
-| Public repository | open, human action | make the repository public before submitting |
+| Public repository | done | `https://github.com/vincentofweb3/rwa-lens` |
 | Working demo or screen recording | demo runs on the live recording; screen recording not made | `npm run rwa -- demo --pace 1500`; script below |
 | API endpoints named explicitly | done | the table above, `README.md` |
 | Visible evidence of a real API call | done for 7 of 8 endpoints | `fixtures/live/manifest.json` and the raw bodies next to it; HTTP 200, `credit_count` and `status.timestamp` per call |
 | Short note on what the API enabled and where it got in the way | done | the two sections above, `README.md` |
 | One selected track | done | Real World Assets |
 | `#BuildwithCMC` post on X | draft below, not posted | human action |
+
+Also open, not required by the deliverables list but part of the competition round: a DoraHacks
+submission entry (human action, so the submission URL exists to put in the X post), a Vercel
+deploy of `site/` (built, not yet deployed — see "The public site" below), and a live capture of
+`/v5/cryptocurrency/ohlcv/historical` behind the new `integrity` command (not built; see
+`docs/FACTS.md`).
+
+## The public site (`site/`)
+
+A static page plus one serverless proxy function, built 2026-11-30, wired together 2026-12-02,
+not yet deployed.
+
+- `site/index.html`, `site/styles.css`, `site/app.js`: a plain HTML/CSS/vanilla-JS page (no
+  framework, no build step) that renders the idea, the metric table (including the experimental
+  sixth metric), the risk table of the recorded run, one full receipt chain (the highest-risk
+  asset, NVDA at this recording), the endpoint log from the manifest, the API-gap note, and links
+  to the repository, the demo video and the X post. On load it tries `fetch('/api/lens')` first;
+  if that call succeeds it renders the live (or the function's own recorded-snapshot) response
+  and says so in the run badge ("LIVE CALL · via /api/lens just now"). If `/api/lens` is
+  unreachable — not deployed yet, or the page opened from a plain static server with no function
+  behind it — it falls back to `site/data.json`, a static file generated from the real `npm run
+  rwa -- compare` output over `fixtures/live` and `fixtures/live/manifest.json` (not hand-typed),
+  and says so plainly in the caption instead of silently showing stale numbers as if they were
+  live. The endpoint log section always shows the recorded capture's requests, labelled as such,
+  because a live call through the function is not itself logged per-request the way `record` is.
+  Serving it statically (for example `npx serve site`, which has no `/api/lens` route) and
+  opening it locally exercises exactly this fallback path: all four files (`index.html`,
+  `styles.css`, `app.js`, `data.json`) were checked with a local static server returning HTTP
+  200, and `data.json` parses to 5 assets with NVDA as the highest-risk focus. The live-call path
+  itself has not been exercised against a real deployment; see "untested" below.
+- `site/api/lens.ts`: a Vercel Node serverless function that reads `CMC_PRO_API_KEY` from the
+  environment, calls the same `RwaLensService` the CLI uses against the live endpoints, caches
+  the result in memory for 60 seconds, and never logs or echoes the key. If the key is absent on
+  the deployment it returns the recorded snapshot in `fixtures/live` instead of failing, labelled
+  `source: "recorded-snapshot"` with a note saying so. It was type-checked standalone against the
+  project's own strict compiler options (`tsc --noEmit --strict --module NodeNext
+  --moduleResolution NodeNext`) and passed with no errors, but it has not been deployed or
+  exercised against Vercel's actual runtime in this pass.
+- `site/**` was added to `eslint.config.js`'s ignore list because it sits outside
+  `tsconfig.json`'s `src/**/*.ts` program and `tsconfig.test.json`'s `tests/**/*.ts` program; the
+  type-aware ESLint rules used elsewhere in this repository require every linted file to belong
+  to one of those two programs, and `site/api/lens.ts` belongs to neither (Vercel transpiles it
+  independently at deploy time). This is the only change outside `src/`, `tests/`, `fixtures/`,
+  `docs/` and `site/` made in this pass.
+
+A `vercel.json` at the package root sets `outputDirectory: "site"`, declares the
+`site/api/lens.ts` function, and rewrites `/api/lens` to it for a clean path. This configuration
+is written but **untested**: no deploy has been performed in this pass (Vercel login and deploy
+are human actions per `../PLAN.md`), so whether Vercel's actual routing matches this
+`vercel.json` on the first deploy is `[UNKNOWN]`. If `/api/lens` 404s or the static page does not
+serve from the project root after `vercel --prod`, check Vercel's own functions and
+`outputDirectory` documentation and adjust `vercel.json` or the dashboard's Root Directory
+setting before trusting this deploy for the demo recording.
+
+Human action to deploy:
+
+```bash
+npm install -g vercel   # once
+cd 02-cmc-rwa-lens
+vercel link             # once, creates/links the Vercel project
+vercel env add CMC_PRO_API_KEY   # paste the key; this project's Vercel environment, not git
+vercel --prod
+curl https://<your-deployment>/api/lens   # should return live or recorded-snapshot JSON, never the key
+```
+
+What the site shows before that deploy exists: the static page is fully readable on its own
+(open `site/index.html` through any static server; `/api/lens` 404s or errors there, `app.js`
+catches that and falls back to the pre-generated `data.json`, so no function call is needed to
+see the recorded run), but a true live call through `site/api/lens.ts` only happens once
+deployed with the key set as a Vercel environment variable.
+
+## Per-token integrity (experimental, no live capture yet)
+
+Added 2026-11-30. A sixth metric, kept out of `composite_risk` and out of `demo`/`lens`/`compare`:
+for every priced token of an asset, pull up to 30 daily closes from
+`/v5/cryptocurrency/ohlcv/historical` and flag the days a token's close leaves the level its
+peers agree on (more than 5% from the peer median close that day), naming the weekday/weekend
+split, and reporting `not-enough-history` instead of inventing a value for a token with fewer
+than 10 closes.
+
+```bash
+npm run rwa -- integrity --asset <rwa_id> [--fixture <dir>] [--days 30] [--json]
+```
+
+It is a separate command on purpose: one `/v5/cryptocurrency/ohlcv/historical` request per priced
+token costs 1 credit, so it is never called by `demo` or `compare` without being asked. No live
+capture of this endpoint exists yet; running it against `fixtures/live` today reports every token
+`not-enough-history` and says so, which is the honest result, not a fabricated one. Details,
+citations and the exact field mapping are in `docs/FACTS.md`; the computation, receipt,
+explanation entry and tests are `src/token-integrity.ts`, `src/receipts.ts`
+(`buildTokenIntegrityReceipt`), `src/service.ts` (`explain()`), `tests/token-integrity.test.ts`.
 
 ## Commands the human must run
 
@@ -114,6 +229,7 @@ npm install
 npm run rwa -- record --out fixtures/live
 cat fixtures/live/manifest.json
 npm run rwa -- demo
+npm run rwa -- integrity --asset 2   # optional, experimental, spends 1 credit per priced token
 npm run build && npm test && npm run lint && npm run typecheck
 ```
 
@@ -135,7 +251,7 @@ The timings are a plan for the recording, not a measurement `[ASSUMPTION]`.
 | 0:15 to 0:35 | `npm run rwa -- explain` | Read the five metrics and their formulas. |
 | 0:35 to 0:55 | `cat fixtures/live/manifest.json` | Point at the request URLs, HTTP 200, `credit_count` and the capture time. This is the real-call evidence. Say plainly that market pairs answered 403 on this plan and the lens fell back to issuer tokens. |
 | 0:55 to 1:40 | `npm run rwa -- demo --pace 1500` | Let the five sections scroll. At Gold, point at "2 excluded as a different unit": per-gram tokens next to per-ounce ones. At the ranking, NVDA is first because its tokenized price series is the most volatile. |
-| 1:40 to 1:55 | `npm run rwa -- receipts --asset 2 --fixture fixtures/live --now 2026-11-26T17:51:18.149Z` | The receipt hash printed matches the one on screen. |
+| 1:40 to 1:55 | `npm run rwa -- receipts --asset 2 --fixture fixtures/live --now 2026-11-30T05:22:30.973Z` | The receipt hash printed matches the one on screen. |
 | 1:55 to 2:00 | Repository URL | "Library, CLI and MCP server. Endpoints and receipts are in the README." |
 
 If the recording has not been made, `npm run rwa -- demo` replays the synthetic fixtures and says
@@ -147,22 +263,22 @@ made". Do not present that run as live.
 ```text
 Can you trust a tokenized asset's price?
 
-RWA Lens checks every tokenized version of an asset using @CoinMarketCap RWA endpoints. Live run: 5 assets, 41 priced tokens; gold's tokens differ by 0.90%. Every number has a hashed receipt.
+RWA Lens checks every tokenized version of an asset using @CoinMarketCap RWA endpoints. Live run: 5 assets, 41 priced tokens; gold's tokens differ by 0.72%. Every number has a hashed receipt.
 
-<public repository URL>
+https://github.com/vincentofweb3/rwa-lens
 #BuildwithCMC
 ```
 
-About 272 characters once the link is in (X counts any link as 23). Replace
-`<public repository URL>` before posting. The `@CoinMarketCap` handle is `[ASSUMPTION]`; check
-it on X before posting. The NVDA drawdown is left out on purpose: its series has a -11.5% day
-followed by a +19.7% day, and whether that tracks the stock is `[UNKNOWN]`.
+About 275 characters once the link is in (X counts any link as 23). The `@CoinMarketCap` handle
+is `[ASSUMPTION]`; check it on X before posting. The NVDA drawdown is left out on purpose: its
+series has a -11.5% day followed by a +19.7% day, and whether that tracks the stock is
+`[UNKNOWN]`.
 
 Sources for the numbers: 5 assets and 41 priced tokens (5 + 9 + 9 + 8 + 10 compared, plus 2
-excluded and 4 without a price) and the 0.90% gold spread come from `npm run rwa -- demo` on
+excluded and 4 without a price) and the 0.72% gold spread come from `npm run rwa -- demo` on
 `[VERIFIED: local file fixtures/live/quotes-latest.json]`.
 
-## Live results (recording of 2026-11-26T17:51:18Z)
+## Live results (recording of 2026-11-30T05:22:30.973Z)
 
 From `npm run rwa -- demo` on `fixtures/live`, evaluated at the recording time
 `[VERIFIED: local file fixtures/live/quotes-latest.json]`,
@@ -170,16 +286,19 @@ From `npm run rwa -- demo` on `fixtures/live`, evaluated at the recording time
 
 | Rank | Asset | Risk | Tokens compared | Spread | Top issuer share | 90-day max drawdown | Flags |
 |------|-------|------|-----------------|--------|------------------|---------------------|-------|
-| 1 | NVDA | 20.86 | 8 (1 without a price) | 0.23% | 41.16% | 46.76% | high-volatility |
-| 2 | GOLD | 17.06 | 5 (2 excluded as a different unit) | 0.90% | 63.10% | 21.08% | mixed-denominations |
-| 3 | GOOGL | 16.02 | 10 (1 without a price) | 2.23% | 40.21% | 25.49% | none |
-| 4 | MSFT | 15.17 | 9 (1 without a price) | 1.37% | 46.98% | 12.16% | none |
-| 5 | AAPL | 11.83 | 9 (1 without a price) | 0.59% | 39.55% | 5.74% | none |
+| 1 | NVDA | 20.83 | 8 (1 without a price) | 0.18% | 29.22% | 46.76% | high-volatility |
+| 2 | MSFT | 18.43 | 9 (1 without a price) | 1.93% | 62.72% | 12.16% | none |
+| 3 | GOLD | 17.81 | 5 (2 excluded as a different unit) | 0.72% | 64.57% | 21.08% | mixed-denominations |
+| 4 | GOOGL | 17.45 | 10 (1 without a price) | 3.64% | 38.17% | 25.49% | none |
+| 5 | AAPL | 13.05 | 9 (1 without a price) | 1.27% | 35.25% | 5.74% | none |
 
-All five quotes were 7 seconds old at the recording time. Receipt hashes change if the receipt
-format changes; re-run the demo for the current ones.
+All five quotes were 19 seconds old at the recording time. Receipt hashes change if the receipt
+format changes; re-run the demo for the current ones. (The 2026-11-26 recording of the same five
+assets ranked NVDA, GOLD, GOOGL, MSFT, AAPL with slightly different numbers; both are real live
+captures, taken four days apart, and the ranking of MSFT and GOLD swapped between them.)
 
 Still `[UNKNOWN]`:
 
 - Whether market pairs answer once the Startup-tier upgrade applies.
-- The public repository URL.
+- Whether `/v5/cryptocurrency/ohlcv/historical` accepts a comma-separated `id` list; see
+  `docs/FACTS.md`.

@@ -9,13 +9,16 @@ import { CmcClient, MissingApiKeyError } from './cmc-client.js';
 import { loadConfig, loadEnvFileIfPresent } from './config.js';
 import { FixtureDataSource, LiveDataSource, type RwaDataSource } from './data-source.js';
 import { runDemo } from './demo.js';
+import { FixtureTokenCloseSource, LiveTokenCloseSource, type TokenCloseSource } from './ohlcv-source.js';
 import { directorySink, recordLive, recordingSucceeded } from './recorder.js';
 import { MANIFEST_FILE } from './recording.js';
 import {
+  DEFAULT_INTEGRITY_HISTORY_DAYS,
   RwaLensService,
   summarizeLens,
   summarizeReceipts,
 } from './service.js';
+import { describeFinding } from './token-integrity.js';
 
 export const LIVE_FIXTURE_DIR = 'fixtures/live';
 export const SYNTHETIC_FIXTURE_DIR = 'fixtures';
@@ -30,6 +33,7 @@ Usage:
   npm run rwa -- explain [--json]
   npm run rwa -- record --out <dir> [--asset <rwa_id>] [--issuer <issuer_id>]
   npm run rwa -- demo [--fixture <dir>] [--pace <ms>] [--now <iso>]
+  npm run rwa -- integrity --asset <rwa_id> [--json] [--days <n>]
 
 Global flags:
   --fixture <dir>     read a recorded or synthetic fixture directory instead of calling the live API
@@ -40,6 +44,8 @@ Global flags:
 record needs CMC_PRO_API_KEY in the environment or in ./.env. It writes one raw response per
 endpoint and a ${MANIFEST_FILE} with the request URL, timestamp and endpoint name. The key is never written.
 demo needs no key. Without --fixture it replays ${LIVE_FIXTURE_DIR} when a recording exists, otherwise ${SYNTHETIC_FIXTURE_DIR}.
+integrity is experimental and separate from lens/compare/demo: one /v5/cryptocurrency/ohlcv/historical
+request per priced token (default ${DEFAULT_INTEGRITY_HISTORY_DAYS} daily closes, costing credits live), not folded into composite_risk.
 `;
 
 type ParsedValues = Record<string, string | boolean | undefined>;
@@ -55,6 +61,14 @@ function buildSource(values: ParsedValues): RwaDataSource {
     return new FixtureDataSource(fixture);
   }
   return new LiveDataSource(new CmcClient(loadConfig()));
+}
+
+function buildCloseSource(values: ParsedValues): TokenCloseSource {
+  const fixture = stringFlag(values, 'fixture');
+  if (fixture !== undefined) {
+    return new FixtureTokenCloseSource(fixture);
+  }
+  return new LiveTokenCloseSource(new CmcClient(loadConfig()));
 }
 
 function requireAssetId(values: ParsedValues, command: string): number {
@@ -133,6 +147,7 @@ async function main(): Promise<void> {
       out: { type: 'string' },
       pace: { type: 'string' },
       limit: { type: 'string' },
+      days: { type: 'string' },
       now: { type: 'string' },
       'stale-seconds': { type: 'string' },
       help: { type: 'boolean', short: 'h' },
@@ -154,7 +169,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const service = new RwaLensService(buildSource(values));
+  const service = new RwaLensService(buildSource(values), buildCloseSource(values));
   const nowRaw = stringFlag(values, 'now');
   const now = nowRaw === undefined ? Date.now() : Date.parse(nowRaw);
   const staleRaw = stringFlag(values, 'stale-seconds');
@@ -221,6 +236,31 @@ async function main(): Promise<void> {
       }
       write(`${summarizeReceipts(bundle.receipts)}\n`);
       write(`receipt ${bundle.receiptHash}\n`);
+      return;
+    }
+    case 'integrity': {
+      const assetId = requireAssetId(values, 'integrity');
+      const daysRaw = stringFlag(values, 'days');
+      const days = daysRaw === undefined ? undefined : Number.parseInt(daysRaw, 10);
+      const bundle = await service.tokenIntegrity(assetId, {
+        ...(days === undefined || Number.isNaN(days) ? {} : { days }),
+        evaluatedAt: new Date(options.now).toISOString(),
+      });
+      if (bundle === null) {
+        write(`no token-close source or no priced tokens for asset ${assetId}\n`);
+        return;
+      }
+      if (asJson) {
+        write(`${JSON.stringify(bundle, null, 2)}\n`);
+        return;
+      }
+      write(
+        `per-token integrity (/v5/cryptocurrency/ohlcv/historical, ${stringFlag(values, 'days') ?? String(DEFAULT_INTEGRITY_HISTORY_DAYS)} daily closes per priced token, experimental, not in composite_risk)\n`,
+      );
+      for (const finding of bundle.result.findings) {
+        write(`  ${describeFinding(finding)}\n`);
+      }
+      write(`receipt tokens_flagged=${String(bundle.receipt.result)}\n`);
       return;
     }
     case 'explain': {

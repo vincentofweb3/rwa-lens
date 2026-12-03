@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RWA Lens</title>
+<meta name="description" content="Dispersion, concentration, freshness and volatility for tokenized real-world assets, with hashed evidence receipts, over the CoinMarketCap RWA API." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<main>
+  <header>
+    <span class="badge">Build with CMC: API Hackathon &middot; Real World Assets track</span>
+    <h1>RWA Lens</h1>
+    <p class="pitch">
+      A tokenized asset's price is only as good as the venues and issuers behind it. RWA Lens
+      checks that price for disagreement between venues or issuers' tokens, dependence on one of
+      them, stale quotes, volatility and thin volume &mdash; and an experimental check for a
+      single wrapper quietly drifting from its peers. Every number ships with a hashed receipt
+      naming the CoinMarketCap endpoint, request and formula it came from.
+    </p>
+    <nav class="links">
+      <a href="https://github.com/vincentofweb3/rwa-lens" target="_blank" rel="noopener">Repository</a>
+      <a href="#demo-video">Demo video</a>
+      <a href="#x-post">X post</a>
+      <a href="#reproduce">Reproduce it yourself</a>
+    </nav>
+  </header>
+
+  <section id="run">
+    <h2>Recorded live run <span id="run-badge" class="badge live">loading&hellip;</span></h2>
+    <p class="muted" id="run-caption"></p>
+    <div class="panel">
+      <table id="risk-table">
+        <thead>
+          <tr>
+            <th>Rank</th><th>Asset</th><th>Risk</th><th>Basis</th><th>Tokens compared</th>
+            <th>Spread</th><th>Top share</th><th>Max drawdown</th><th>Flags</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="metrics">
+    <h2>The metrics</h2>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Metric</th><th>Meaning</th><th>Formula</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Metric">price_dispersion</td><td data-label="Meaning">The same asset priced differently across venues, or across issuers' tokens</td><td data-label="Formula" class="mono">population stdev of comparable prices / mean; prices more than 2x from the highest-volume quote are excluded</td></tr>
+          <tr><td data-label="Metric">volume_concentration</td><td data-label="Meaning">Dependence on a single venue or issuer</td><td data-label="Formula" class="mono">sum of squared volume shares (HHI)</td></tr>
+          <tr><td data-label="Metric">quote_freshness</td><td data-label="Meaning">Age of the newest quote</td><td data-label="Formula" class="mono">now - newest last_updated</td></tr>
+          <tr><td data-label="Metric">historical_volatility</td><td data-label="Meaning">Movement over the observed window</td><td data-label="Formula" class="mono">stdev of log returns of daily average_tokenized_price, annualized by sqrt(365)</td></tr>
+          <tr><td data-label="Metric">composite_risk</td><td data-label="Meaning">One comparable triage number</td><td data-label="Formula" class="mono">100 x weighted mean of clamped components (dispersion .30, concentration .20, freshness .15, volatility .25, liquidity .10)</td></tr>
+          <tr><td data-label="Metric">per_token_integrity <span class="badge experimental">experimental</span></td><td data-label="Meaning">Whether one priced token quietly left the level its peers agree on, day by day</td><td data-label="Formula" class="mono">peer_median = median close across tokens priced that date (/v5/cryptocurrency/ohlcv/historical); a day is flagged past 5% deviation; fewer than 10 closes reports not-enough-history. Not folded into composite_risk.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="receipt-chain">
+    <h2>One full receipt chain <span id="receipt-asset" class="muted"></span></h2>
+    <p class="muted">The highest-risk asset in this run. Every field below is reproducible with the command at the bottom of this section.</p>
+    <div class="panel" id="receipt-list"></div>
+    <p class="mono muted" id="reproduce-cmd"></p>
+  </section>
+
+  <section id="endpoints">
+    <h2>Endpoint log</h2>
+    <p class="muted">The requests behind the run above, exactly as captured by <code>npm run rwa -- record</code>.</p>
+    <div class="panel">
+      <table>
+        <thead><tr><th>Status</th><th>Endpoint</th><th>Request URL</th><th>Credits</th></tr></thead>
+        <tbody id="endpoint-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="gap-note">
+    <h2>What the API made possible, and where it got in the way</h2>
+    <div class="panel">
+      <p><strong>Enabled:</strong> one <code>quotes/latest</code> call returns every tokenized version of an asset with its issuer, price and 24h volume; history is served per-asset as <code>average_tokenized_price</code>, so a volatility series needs no venue stitching; one <code>rwa_id</code> space runs across the map, list, quotes and market-pair endpoints.</p>
+      <p><strong>Got in the way:</strong> <code>market-pairs/list</code> answers HTTP 403 (<code>error_code</code> 1006, plan gap) on this key, so the lens falls back to issuer tokens; tokens of one asset can be priced in different units with no unit field (gold per ounce vs. per gram); some tokens (Dinari wrappers) carry a null price and are reported as such, not dropped; <code>status.error_code</code> can arrive as the string <code>"0"</code>.</p>
+      <p class="muted">Full citations: <code>docs/FACTS.md</code> and <code>docs/SUBMISSION.md</code> in the repository.</p>
+    </div>
+  </section>
+
+  <section id="reproduce">
+    <h2>Reproduce this with your own free key</h2>
+    <div class="panel">
+      <p>This event grants every participant a free Startup-tier CoinMarketCap key. With one:</p>
+      <pre>git clone https://github.com/vincentofweb3/rwa-lens
+cd rwa-lens
+npm install
+echo "CMC_PRO_API_KEY=&lt;your key&gt;" &gt; .env
+npm run rwa -- demo           # replays your own fresh recording if you run `record` first
+npm run rwa -- record --out fixtures/live
+npm run mcp -- --fixture fixtures/live   # MCP stdio server, no key needed</pre>
+      <p class="muted">The numbers on this page come from a recorded live run, labelled with its capture time above &mdash; they are not invented, and this page does not call the API live by itself. Once deployed with <code>CMC_PRO_API_KEY</code> set, <code>/api/lens</code> on this same domain calls it live and caches for 60 seconds, falling back to the same recorded snapshot if the key is absent.</p>
+    </div>
+  </section>
+
+  <section id="demo-video">
+    <h2>Demo video</h2>
+    <div class="panel"><p class="muted">Not recorded yet &mdash; placeholder. The 2-minute script is in <code>docs/SUBMISSION.md</code>.</p></div>
+  </section>
+
+  <section id="x-post">
+    <h2>X post</h2>
+    <div class="panel"><p class="muted">Not posted yet &mdash; draft in <code>docs/SUBMISSION.md</code>.</p></div>
+  </section>
+
+  <footer>
+    <p>Library, CLI and MCP server over the CoinMarketCap real-world-assets API. Not financial advice.</p>
+    <p id="generated-at"></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

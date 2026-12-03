@@ -7,8 +7,23 @@ import {
   type AnalysisOptions,
 } from './analyzer.js';
 import type { RwaDataSource } from './data-source.js';
-import { buildBundle, buildReceipts } from './receipts.js';
-import type { AssetLens, LensBundle, MetricReceipt, RwaAsset } from './types.js';
+import type { TokenCloseSource } from './ohlcv-source.js';
+import { buildBundle, buildReceipts, buildTokenIntegrityReceipt } from './receipts.js';
+import { computeTokenIntegrity, MIN_HISTORY_DAYS, DEVIATION_THRESHOLD_PCT } from './token-integrity.js';
+import type {
+  AssetLens,
+  LensBundle,
+  MetricReceipt,
+  RwaAsset,
+  TokenIntegrityResult,
+} from './types.js';
+
+export const DEFAULT_INTEGRITY_HISTORY_DAYS = 30;
+
+export interface TokenIntegrityBundle {
+  result: TokenIntegrityResult;
+  receipt: MetricReceipt;
+}
 
 export interface MetricDescription {
   metric: string;
@@ -52,10 +67,21 @@ export const METRIC_DESCRIPTIONS: MetricDescription[] = [
       '100 times the weighted mean of the clamped components; the liquidity component is 1 minus total 24h volume over 1,000,000, so thin volume raises risk',
     why: 'Lets an agent rank assets before spending time on a full review.',
   },
+  {
+    metric: 'per_token_integrity',
+    meaning:
+      'Whether a priced token quietly left the price level its peers agree on, day by day, over its recent daily closes. Experimental: not part of composite_risk, shown as its own column.',
+    formula:
+      `for each priced token, up to N daily closes from /v5/cryptocurrency/ohlcv/historical; peer_median = median close across tokens priced that date; a day is flagged when the deviation exceeds ${(DEVIATION_THRESHOLD_PCT * 100).toFixed(0)}%; a token with fewer than ${MIN_HISTORY_DAYS} closes is reported not-enough-history instead of scored`,
+    why: 'A wrapper that drifts from its peers on specific days (for example every weekend) is a different risk than one that is simply volatile with everyone else.',
+  },
 ];
 
 export class RwaLensService {
-  constructor(private readonly source: RwaDataSource) {}
+  constructor(
+    private readonly source: RwaDataSource,
+    private readonly closeSource?: TokenCloseSource,
+  ) {}
 
   async listAssets(): Promise<RwaAsset[]> {
     return this.source.listAssets();
@@ -108,6 +134,46 @@ export class RwaLensService {
 
   explain(): MetricDescription[] {
     return METRIC_DESCRIPTIONS;
+  }
+
+  async tokenIntegrity(
+    assetId: number,
+    options: { days?: number; evaluatedAt?: string } = {},
+  ): Promise<TokenIntegrityBundle | null> {
+    if (this.closeSource === undefined) {
+      return null;
+    }
+    const quote = await this.source.getAssetQuote(assetId);
+    if (quote === null) {
+      return null;
+    }
+    const priced = quote.tokens.filter(
+      (token): token is typeof token & { price: number } => token.price !== null,
+    );
+    const days = options.days ?? DEFAULT_INTEGRITY_HISTORY_DAYS;
+    const series = await Promise.all(
+      priced.map(async (token) => {
+        const candles = await this.closeSource?.getDailyCloses(token.cryptoId, days) ?? [];
+        return {
+          cryptoId: token.cryptoId,
+          symbol: token.symbol,
+          issuerName: token.issuerName,
+          closes: candles.map((candle) => ({
+            date: candle.closeTime.slice(0, 10),
+            price: candle.close,
+          })),
+        };
+      }),
+    );
+    const findings = computeTokenIntegrity(series, MIN_HISTORY_DAYS, DEVIATION_THRESHOLD_PCT);
+    const result: TokenIntegrityResult = {
+      assetId,
+      minHistoryDays: MIN_HISTORY_DAYS,
+      deviationThresholdPct: DEVIATION_THRESHOLD_PCT,
+      findings,
+    };
+    const evaluatedAt = options.evaluatedAt ?? new Date().toISOString();
+    return { result, receipt: buildTokenIntegrityReceipt(result, evaluatedAt, days) };
   }
 }
 

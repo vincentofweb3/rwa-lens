@@ -81,17 +81,23 @@ Request rules the client follows, all from `REF`:
 ## Observed live
 
 The human ran `npm run rwa -- record --out fixtures/live` with a real key, first at
-2026-11-26T17:33:42Z (one asset) and again at 2026-11-26T17:51:18Z (five assets). The raw
-responses in `fixtures/live/` are from the second run, and the values below come from it unless
-marked as the first run.
+2026-11-26T17:33:42Z (one asset) and again at 2026-11-26T17:51:18Z (five assets). The
+coordinator re-ran the same command at 2026-11-30T05:22:30Z after the DoraHacks registration. The
+raw responses in `fixtures/live/` are from that third run, and every figure below was re-checked
+against it.
 
 - Seven of eight endpoints answered HTTP 200 in both runs: map, info, assets/list,
   quotes/latest, quotes/historical, issuers/list and issuers
   `[VERIFIED: local file fixtures/live/manifest.json]`.
-- `market-pairs/list?rwa_id=1` answered HTTP 403 in both runs, with `error_code` `"1006"`, the
+- `market-pairs/list?rwa_id=1` answered HTTP 403 in all three runs, with `error_code` `"1006"`, the
   message "Your API Key subscription plan doesn't support this endpoint." and `credit_count` 0
   `[VERIFIED: local file fixtures/live/market-pairs.json]`. This contradicts the reference
-  page, which lists market pairs on every plan. Which plan the key is on is `[UNKNOWN]`.
+  page, which lists market pairs on every plan. Which plan the key is on is `[UNKNOWN]`, but the
+  CoinMarketCap account behind it showed the Basic plan (Free: 60+ data endpoints, 15k call credits
+  per month) on 2026-11-30, and the event's free Startup tier is granted by CoinMarketCap by hand
+  after the DoraHacks registration
+  `[VERIFIED: https://dorahacks.io/hackathon/coinmarketcap-api-202611/detail]`. Until that upgrade
+  lands, the lens has no market pairs and works from the per-issuer token prices in `tokens[]`.
 - `status.error_code` arrives as the string `"0"` on success, not the number 0
   `[VERIFIED: local file fixtures/live/quotes-latest.json]`.
 - Comma-separated `rwa_id` values, sent URL-encoded as `rwa_id=1%2C3%2C7%2C2%2C4`, are accepted
@@ -108,8 +114,9 @@ marked as the first run.
   `[VERIFIED: local file fixtures/live/assets-list.json]`,
   `[VERIFIED: local file fixtures/live/issuers-list.json]`.
 - `quotes/latest` returns `tokens[]` per asset with `symbol`, `name`, `price`, `crypto_id`,
-  `issuer_id`, `issuer_name`, `market_cap` and `volume_24h`, and an empty `tradfi_markets[]`
-  for all five assets `[VERIFIED: local file fixtures/live/quotes-latest.json]`.
+  `issuer_id`, `issuer_name`, `market_cap` and `volume_24h`. `tradfi_markets[]` is empty for Gold
+  and holds one underlying-market entry for each of the four stocks
+  `[VERIFIED: local file fixtures/live/quotes-latest.json]`.
 - Token counts: GOLD 7, AAPL 10, MSFT 10, NVDA 9, GOOGL 11. The Dinari token of each stock
   (AAPL.D, MSFT.D, NVDA.D, GOOGL.D) has `price`, `market_cap` and `volume_24h` all `null`
   `[VERIFIED: local file fixtures/live/quotes-latest.json]`. The lens keeps such tokens and
@@ -155,10 +162,55 @@ marked as the first run.
   issuer `[VERIFIED: https://dorahacks.io/hackathon/coinmarketcap-api-202611/tracks]`.
 - The event closes `2026-12-09 23:59` UTC, judging runs December 10 to 25 and the results are
   announced December 30 `[VERIFIED: https://dorahacks.io/hackathon/coinmarketcap-api-202611/detail]`.
-- Every participant gets a free Startup-tier plan for the event window
+- Every participant gets a free Startup-tier plan for the event window, granted after the
+  DoraHacks registration asks for the email address on the CoinMarketCap account, on the key of
+  that existing account
   `[VERIFIED: https://dorahacks.io/hackathon/coinmarketcap-api-202611/detail]`.
 - Local toolchain versions: Node v22.23.4, npm 10.9.9 `[VERIFIED: local environment]`.
-- The DoraHacks lines above were verified in an earlier pass and were not re-read on 2026-11-26.
+- The DoraHacks lines above were re-read on 2026-11-30: 47 builds, 224 hackers, 9 days left before
+  the deadline, and the same requirements and track weights
+  `[VERIFIED: https://dorahacks.io/hackathon/coinmarketcap-api-202611/detail]`.
+
+## Verified: `/v5/cryptocurrency/ohlcv/historical` (per-token integrity metric)
+
+Read on 2026-11-30 from the Cryptocurrency category page on `coinmarketcap.com`
+`[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]`, the
+`#ohlcv-historical` section specifically.
+
+- The HANDOFF brief named this endpoint `/v2/cryptocurrency/ohlcv/historical`. The current,
+  documented path is `GET /v5/cryptocurrency/ohlcv/historical`; the `/v2/` path exists only on the
+  deprecated-endpoints page, which was not read
+  `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]`.
+  `src/cmc-client.ts` calls the `/v5/` path.
+- Request: `id` (one numeric CMC crypto id, matching the `crypto_id` field already read from
+  `quotes/latest` `tokens[]`) or `slug`, one of the two; `interval` is required, one of `15m`,
+  `1h`, `4h`, `1d`, `1w`, `1M` (no default); `count` defaults to 10, minimum 1, maximum 10000;
+  `time_start`/`time_end` are optional and inclusive; `convert_id` defaults to `2781` (USD).
+  `symbol`, `convert` and `time_period` are rejected with HTTP 400 rather than ignored
+  `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]`.
+- Response: `data` is a top-level array of candles, oldest first, not keyed by id. Each candle is
+  a 10-element positional array: open, high, low, close, volume, market cap, openTime, highTime,
+  lowTime, closeTime (ISO 8601 UTC, end of period). There is no `quote.USD` object; the currency
+  is whichever `convert_id` was sent and is not echoed back
+  `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]`.
+  `src/normalize.ts` `normalizeOhlcvCandles` reads exactly this shape and drops a row that is not
+  a 10-element array or whose `close`/`closeTime` is missing.
+- Credit cost: 1 credit per 100 candles returned, rounded up; a request returning no candles costs
+  0 `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]`. A
+  30-day request per token therefore costs 1 credit per priced token, so comparing N priced
+  tokens of an asset costs N credits; `npm run rwa -- integrity` is deliberately a separate
+  command, not folded into `lens`/`demo`, so it never spends credits without being asked.
+- History limits by plan: Startup gets daily history from 2010 (intraday limited to 1 month);
+  Basic and Builder have no stated limit for this endpoint on the page read
+  `[VERIFIED: https://coinmarketcap.com/api/documentation/pro-api-reference/cryptocurrency]`.
+- `[UNKNOWN]`: whether `id` accepts a comma-separated list of crypto ids the way the RWA
+  endpoints accept comma-separated `rwa_id`; the page's example used one id, and this was not
+  tested against the live API. `src/cmc-client.ts` sends one id per call.
+- No live capture of this endpoint exists yet: `fixtures/live/` has no `ohlcv/` subdirectory.
+  `npm run rwa -- integrity --asset <rwa_id>` with a real key is the exact command to capture one;
+  until then every `integrity` run against `fixtures/live` reports every token
+  `not-enough-history` and the demo/lens/compare paths are unaffected because this metric is not
+  wired into them `[VERIFIED: local file fixtures/live/manifest.json]`.
 
 ## Assumptions
 
@@ -184,6 +236,11 @@ marked as the first run.
   `[ASSUMPTION]`.
 - The fixtures under `fixtures/` are synthetic. Their structure follows the documented example
   responses. Every name, id and number in them is invented `[ASSUMPTION]`.
+- The per-token integrity metric's deviation threshold (5% away from the peer median close on a
+  given day) and minimum history (10 daily closes before a token is scored instead of reported
+  `not-enough-history`) are design choices, not measurements, exactly like the composite risk
+  weights `[ASSUMPTION]`. The peer median is computed across all tokens priced that day,
+  including the token being checked, not a leave-one-out median `[ASSUMPTION]`.
 
 ## Unknown
 

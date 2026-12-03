@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { CmcClient } from '../src/cmc-client.js';
 import { FixtureDataSource, LiveDataSource } from '../src/data-source.js';
+import { LiveTokenCloseSource } from '../src/ohlcv-source.js';
 import { RwaLensService } from '../src/service.js';
 
 const fixturesDir = fileURLToPath(new URL('../fixtures', import.meta.url));
@@ -213,5 +214,81 @@ describe('RwaLensService over the live data source', () => {
     );
     const service = new RwaLensService(new LiveDataSource(client));
     await expect(service.analyzeAsset(1, options)).rejects.toThrow('ENOTFOUND');
+  });
+});
+
+describe('RwaLensService.tokenIntegrity', () => {
+  function dailyRows(closePrice: number): unknown[] {
+    const rows: unknown[] = [];
+    for (let day = 1; day <= 30; day += 1) {
+      const date = `2026-10-${String(day).padStart(2, '0')}`;
+      rows.push([
+        closePrice, closePrice, closePrice, closePrice, 1000, 1_000_000,
+        `${date}T00:00:00.000Z`, `${date}T00:00:00.000Z`, `${date}T00:00:00.000Z`,
+        `${date}T23:59:59.999Z`,
+      ]);
+    }
+    return rows;
+  }
+
+  function closeSourceClient(): CmcClient {
+    const closesById: Record<string, number> = {
+      '990041': 30.12,
+      '990042': 30.31,
+      '990043': 29.87,
+      '990044': 0.9702,
+    };
+    return new CmcClient(
+      { apiKey: 'test-key', baseUrl: 'https://pro-api.coinmarketcap.com', timeoutMs: 1000, cacheTtlMs: 60_000 },
+      async (input) => {
+        const url = new URL(String(input));
+        const id = url.searchParams.get('id') ?? '';
+        const close = closesById[id];
+        if (close === undefined) {
+          return new Response('{}', { status: 404 });
+        }
+        return new Response(
+          JSON.stringify({ status: { error_code: '0' }, data: dailyRows(close) }),
+          { status: 200 },
+        );
+      },
+    );
+  }
+
+  it('flags the per-gram silver wrapper against its peers and leaves the others ok', async () => {
+    const service = new RwaLensService(
+      new FixtureDataSource(fixturesDir),
+      new LiveTokenCloseSource(closeSourceClient()),
+    );
+    const bundle = await service.tokenIntegrity(4, { evaluatedAt: '2026-11-25T12:00:00.000Z' });
+
+    expect(bundle).not.toBeNull();
+    const findings = bundle?.result.findings ?? [];
+    expect(findings).toHaveLength(4);
+    const gram = findings.find((finding) => finding.symbol === 'SSLVg');
+    const others = findings.filter((finding) => finding.symbol !== 'SSLVg');
+    expect(gram?.status).toBe('flagged');
+    expect(gram?.deviationDays).toBe(30);
+    for (const other of others) {
+      expect(other.status).toBe('ok');
+    }
+    expect(bundle?.receipt.metric).toBe('per_token_integrity');
+    expect(bundle?.receipt.endpoint).toBe('/v5/cryptocurrency/ohlcv/historical');
+    expect(bundle?.receipt.result).toBe(1);
+  });
+
+  it('returns null when no close source is configured', async () => {
+    const service = new RwaLensService(new FixtureDataSource(fixturesDir));
+    const bundle = await service.tokenIntegrity(4, {});
+    expect(bundle).toBeNull();
+  });
+
+  it('returns null when the asset has no quote', async () => {
+    const service = new RwaLensService(
+      new FixtureDataSource(fixturesDir),
+      new LiveTokenCloseSource(closeSourceClient()),
+    );
+    const bundle = await service.tokenIntegrity(404, {});
+    expect(bundle).toBeNull();
   });
 });
