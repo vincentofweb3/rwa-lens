@@ -122,12 +122,12 @@ The list is `[VERIFIED: https://dorahacks.io/hackathon/coinmarketcap-api-202611/
 | Deliverable | State | Where |
 |-------------|-------|-------|
 | Public repository | done | `https://github.com/vincentofweb3/rwa-lens` |
-| Working demo or screen recording | demo runs on the live recording; screen recording not made | `npm run rwa -- demo --pace 1500`; script below |
+| Working demo or screen recording | done | `https://youtu.be/-8IxOm8jE1o`, recorded 2026-12-04 following the script below |
 | API endpoints named explicitly | done | the table above, `README.md` |
 | Visible evidence of a real API call | done for 7 of 8 endpoints | `fixtures/live/manifest.json` and the raw bodies next to it; HTTP 200, `credit_count` and `status.timestamp` per call |
 | Short note on what the API enabled and where it got in the way | done | the two sections above, `README.md` |
 | One selected track | done | Real World Assets |
-| `#BuildwithCMC` post on X | draft below, not posted | human action |
+| `#BuildwithCMC` post on X | done | `https://x.com/vincentDev/status/2128733490245955723` |
 
 Also open, not required by the deliverables list but part of the competition round: a DoraHacks
 submission entry (human action, so the submission URL exists to put in the X post), and a live
@@ -171,6 +171,16 @@ deployment's `CMC_PRO_API_KEY` is live and working.
   --moduleResolution NodeNext`) and passed with no errors. Two real deploy attempts on Vercel
   failed on routing/config, not on this file's code (see the deploy-fix note below for both
   errors and the fix); the third attempt, after the fix, returned live data as shown above.
+- The demo video and the X post are embedded, not just linked: the video section holds a
+  `youtube-nocookie.com` iframe (the privacy-enhanced embed domain, no extra dependency — an
+  iframe needs no script) and the X post section holds the real X widget embed
+  (`platform.twitter.com/widgets.js` plus a `blockquote.twitter-tweet`), so a visitor sees the
+  actual posted tweet, including any image on it, rather than a paraphrase or a bare link. This
+  is the one external script this site loads; everything else is self-contained. `app.js` checks
+  four seconds after load whether the blockquote was replaced by the widget's iframe and, if not
+  (ad blocker, or X slow to respond), hides the raw blockquote and shows a plain link instead —
+  verified with the same `jsdom`-based check as the rest of the page, forcing the no-embed path
+  by never letting the widget script load and confirming the fallback link appears.
 - `site/**` and `api/**` were added to `eslint.config.js`'s ignore list because they sit outside
   `tsconfig.json`'s `src/**/*.ts` program and `tsconfig.test.json`'s `tests/**/*.ts` program; the
   type-aware ESLint rules used elsewhere in this repository require every linted file to belong
@@ -298,23 +308,17 @@ Two things to have ready before recording the 0:12 to 0:35 beat:
   fixtures and says so on the second line: "SYNTHETIC fixtures in the documented response shape;
   no API call was made". Do not present that run as live.
 
-## Draft X post
+## X post
 
-```text
-Can you trust a tokenized asset's price?
+Posted: `https://x.com/vincentDev/status/2128733490245955723`
+`[VERIFIED: https://x.com/vincentDev/status/2128733490245955723]`. It is embedded live on the
+site itself (see "The public site" above) via X's own widget, so it renders exactly what is
+actually posted, including any image on the post, rather than a paraphrase.
 
-RWA Lens checks every tokenized version of an asset using @CoinMarketCap RWA endpoints. Live run: 5 assets, 41 priced tokens; gold's tokens differ by 0.72%. Every number has a hashed receipt.
-
-https://rwa-lens-ashen.vercel.app/
-#BuildwithCMC
-```
-
-About 272 characters once the link is in (X counts any link as 23). The `@CoinMarketCap` handle
-is `[ASSUMPTION]`; check it on X before posting. The NVDA drawdown is left out on purpose: its
-series has a -11.5% day followed by a +19.7% day, and whether that tracks the stock is
-`[UNKNOWN]`. Per `../PLAN.md`'s Day 5 plan, the actual posted version should link the DoraHacks
-submission entry instead (once it exists), with the demo video link alongside it; the live site
-and the repository both stay linked from that submission page and from this document.
+The `@CoinMarketCap` handle was checked by the human and is correct
+`[VERIFIED: checked on X by the human, 2026-12-04]`. The NVDA drawdown was left out on purpose:
+its series has a -11.5% day followed by a +19.7% day, and whether that tracks the stock is
+`[UNKNOWN]`.
 
 Sources for the numbers: 5 assets and 41 priced tokens (5 + 9 + 9 + 8 + 10 compared, plus 2
 excluded and 4 without a price) and the 0.72% gold spread come from `npm run rwa -- demo` on

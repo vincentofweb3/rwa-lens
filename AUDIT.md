@@ -184,6 +184,32 @@ synthetic fixtures.
   process actually persisted across the check, unlike a plain `&`) and curled all four files to
   HTTP 200.
 
+## Pass of 2026-12-04: demo video, X post, real embeds on the site
+
+- The demo video (`https://youtu.be/-8IxOm8jE1o`) and the `#BuildwithCMC` X post
+  (`https://x.com/vincentDev/status/2128733490245955723`, confirmed correct `@CoinMarketCap`
+  handle) both exist. `docs/SUBMISSION.md`'s deliverables table, its X-post section and
+  `site/index.html` were updated to reflect this rather than left as drafts/placeholders.
+- The site no longer just links the video and the post; it embeds both, on the request that a
+  judge should be able to watch and read them without leaving the page. The video is a
+  `youtube-nocookie.com` iframe (no extra script, the privacy-enhanced embed domain). The X post
+  is X's own official embed (`platform.twitter.com/widgets.js` plus a `blockquote.twitter-tweet`
+  pointing at the real post URL) rather than a hand-built mockup of the tweet's text, specifically
+  so it renders whatever is actually on the live post (including any image) instead of this
+  project asserting what the post contains.
+- This is the one external script the site now loads (everything else was and remains
+  self-contained). Because a script can fail to load (ad blocker, X slow to respond) and leave a
+  bare, empty-looking blockquote on screen, `app.js` checks four seconds after page load whether
+  the blockquote was replaced by the widget's iframe; if not, it hides the raw blockquote and
+  shows a plain fallback link to the post instead.
+- Verified with the same `jsdom`-based real-DOM check used for the earlier redesign (installed
+  `--no-save`, removed again, `package.json`/`package-lock.json` confirmed unchanged by `git
+  status --porcelain`): the video iframe renders with the correct `src`; and, with the fetch
+  mocked so `/api/lens` fails exactly like it did in earlier checks (the Twitter widget script
+  was never going to load in jsdom either, which stands in for the ad-blocker/slow-X case), the
+  fallback path fired correctly after the 4-second check — blockquote hidden, fallback link
+  shown — while the risk cards, receipt chain and badge all still rendered normally.
+
 ## Validation observed in this environment
 
 | Command | Result |
@@ -228,10 +254,17 @@ Node v22.23.4, npm 10.9.9 `[VERIFIED: local environment]`.
 
 ## Next steps for a human
 
-1. The repository is already public at `https://github.com/vincentofweb3/rwa-lens`.
-2. Record the screen using the script in `docs/SUBMISSION.md`.
-3. Make the DoraHacks CMC submission entry, post the X update with the submission link, the
-   video link and `#BuildwithCMC`, then paste that post URL back into the submission.
-4. Check in the CoinMarketCap dashboard (`coinmarketcap.com/api/dashboard/billing`) whether the
+1. The repository is already public at `https://github.com/vincentofweb3/rwa-lens`; the demo
+   video is recorded (`https://youtu.be/-8IxOm8jE1o`); the `#BuildwithCMC` X post is live
+   (`https://x.com/vincentDev/status/2128733490245955723`) and embedded on the site.
+2. Finish the DoraHacks Build: the organizer question asks for the X post URL, which in turn
+   needs to link the Build's own page, so the Build must exist (even as a draft) before the final
+   X post URL can be pasted back into that question. Finish creating the Build, confirm the X
+   post's link target actually resolves to it, accept the Terms of Use / Participant Agreement
+   (a human-only step), and submit before 2026-12-09 23:59 UTC — ideally a day or two earlier as
+   buffer.
+3. Check in the CoinMarketCap dashboard (`coinmarketcap.com/api/dashboard/billing`) whether the
    Startup-tier upgrade has applied, then re-record (`npm run rwa -- record --out fixtures/live`)
-   to see whether market pairs answer.
+   to see whether market pairs answer. If the ranking or numbers move, `docs/SUBMISSION.md`, the
+   demo video and the X post all reference the current (2026-11-30) recording and would need a
+   fresh pass.

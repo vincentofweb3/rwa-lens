@@ -219,3 +219,18 @@ main().catch((error) => {
   setBadge('COULD NOT LOAD', 'error');
   document.querySelector('#run-caption').textContent = `Could not load the lens data: ${message}`;
 });
+
+setTimeout(() => {
+  const section = document.querySelector('#x-post');
+  const embedded = section?.querySelector('iframe') !== null;
+  if (!embedded) {
+    const fallback = document.querySelector('#x-post-fallback');
+    const blockquote = document.querySelector('#x-post blockquote.twitter-tweet');
+    if (fallback) {
+      fallback.style.display = 'block';
+    }
+    if (blockquote) {
+      blockquote.style.display = 'none';
+    }
+  }
+}, 4000);

@@ -123,12 +123,31 @@ npm run mcp -- --fixture fixtures/live   # MCP stdio server, no key needed</code
 
   <section id="demo-video">
     <h2>Demo video</h2>
-    <div class="panel"><p class="muted">Not recorded yet &mdash; placeholder. The 2-minute script is in <code>docs/SUBMISSION.md</code>.</p></div>
+    <div class="panel">
+      <div class="video-embed">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/-8IxOm8jE1o"
+          title="RWA Lens demo"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <p class="muted small" style="margin-top: 14px;">Follows the script in <code>docs/SUBMISSION.md</code>: the live site making an autonomous call, then the CLI proving the formulas behind it. <a href="https://youtu.be/-8IxOm8jE1o" target="_blank" rel="noopener">Open on YouTube &#8594;</a></p>
+    </div>
   </section>
 
   <section id="x-post">
     <h2>X post</h2>
-    <div class="panel"><p class="muted">Not posted yet &mdash; draft in <code>docs/SUBMISSION.md</code>.</p></div>
+    <div class="panel">
+      <blockquote class="twitter-tweet" data-theme="dark">
+        <a href="https://x.com/vincentDev/status/2128733490245955723"></a>
+      </blockquote>
+      <p class="muted small" id="x-post-fallback" style="display:none;">
+        Tweet didn't load (ad blocker, or X is slow to respond) &mdash;
+        <a href="https://x.com/vincentDev/status/2128733490245955723" target="_blank" rel="noopener">view it directly on X &#8594;</a>
+      </p>
+    </div>
   </section>
 
   <footer>
@@ -137,5 +156,6 @@ npm run mcp -- --fixture fixtures/live   # MCP stdio server, no key needed</code
   </footer>
 </main>
 <script src="app.js"></script>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 </body>
 </html>
